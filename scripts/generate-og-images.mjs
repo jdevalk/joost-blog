@@ -21,6 +21,7 @@ const ROOT      = resolve('.');
 const OG_DIR    = join(ROOT, 'public/og');
 const BLOG_DIR  = join(ROOT, 'src/content/blog');
 const PAGES_DIR = join(ROOT, 'src/content/pages');
+const VIDEOS_DIR = join(ROOT, 'src/content/videos');
 const FONTS_DIR = join(ROOT, 'public/fonts');
 // Custom artwork replaces the generated title card: scripts/og-artwork/<slug with / as ->.svg
 const ARTWORK_DIR = join(ROOT, 'scripts/og-artwork');
@@ -300,15 +301,42 @@ async function main() {
     // Standalone pages not in content collections
     const standalones = [
         { slug: 'ask-joost',      title: "Ask Joost's AI" },
-        { slug: 'cms-market-share', title: 'CMS Market Share' },
+        { slug: 'cms-market-share', title: 'CMS market share' },
+        { slug: 'cms-market-share/wordpress', title: 'WordPress ecosystem market share' },
         { slug: 'cms-usage',      title: 'CMS Usage Statistics' },
         { slug: 'contact-me',     title: 'Contact' },
         { slug: 'search',         title: 'Search' },
         { slug: '404',            title: 'Page Not Found' },
+        { slug: 'about-me',       title: 'About Joost de Valk' },
+        { slug: 'blog',           title: 'Blog' },
+        { slug: 'code',           title: 'Code' },
+        { slug: 'research',       title: 'Research' },
+        { slug: 'research/plugin-stats', title: 'Plugin Stats' },
     ];
     for (const { slug, title } of standalones) {
         if (targetSlug && targetSlug !== slug) continue;
         await render(articleHtml({ title }), slug);
+    }
+
+    // Videos
+    const videoSlugs = readdirSync(VIDEOS_DIR).filter(name => statSync(join(VIDEOS_DIR, name)).isDirectory());
+    for (const name of videoSlugs) {
+        const slug = `videos/${name}`;
+        if (targetSlug && targetSlug !== slug) continue;
+        const mdPath = join(VIDEOS_DIR, name, 'index.md');
+        if (!existsSync(mdPath)) continue;
+        const { data } = matter(readFileSync(mdPath, 'utf-8'));
+        if (!data.title) continue;
+        await render(articleHtml({ title: data.title, category: 'Video' }), slug);
+    }
+
+    // Category archives. The slug must match slugify() in src/utils/post-utils.ts.
+    const slugify = text => text.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '').replace(/--+/g, '-').replace(/^-+/, '').replace(/-+$/, '');
+    const categories = new Set(blogPosts.flatMap(post => post.data.categories ?? []));
+    for (const category of categories) {
+        const slug = `category/${slugify(category)}`;
+        if (targetSlug && targetSlug !== slug) continue;
+        await render(articleHtml({ title: category, category: 'Category' }), slug);
     }
 
     await browser.close();
