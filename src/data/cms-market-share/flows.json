@@ -1,0 +1,300 @@
+{
+ "generated": "2026-12-02",
+ "from": "2025-11",
+ "to": "2026-11",
+ "platforms": [
+  {
+   "name": "WordPress",
+   "start": 5537265,
+   "stayed": 3461879,
+   "switched": 190574,
+   "gone": 1884812,
+   "toNoCms": 160453,
+   "toOtherCms": 30121
+  },
+  {
+   "name": "Shopify",
+   "start": 659774,
+   "stayed": 446411,
+   "switched": 26673,
+   "gone": 186690,
+   "toNoCms": 24349,
+   "toOtherCms": 2324
+  },
+  {
+   "name": "Wix",
+   "start": 439992,
+   "stayed": 274833,
+   "switched": 15099,
+   "gone": 150060,
+   "toNoCms": 10008,
+   "toOtherCms": 5091
+  },
+  {
+   "name": "Squarespace",
+   "start": 246085,
+   "stayed": 162550,
+   "switched": 7195,
+   "gone": 76340,
+   "toNoCms": 3955,
+   "toOtherCms": 3240
+  },
+  {
+   "name": "Joomla",
+   "start": 192467,
+   "stayed": 105084,
+   "switched": 11980,
+   "gone": 75403,
+   "toNoCms": 6297,
+   "toOtherCms": 5683
+  },
+  {
+   "name": "Drupal",
+   "start": 157565,
+   "stayed": 105079,
+   "switched": 8258,
+   "gone": 44228,
+   "toNoCms": 4425,
+   "toOtherCms": 3833
+  },
+  {
+   "name": "Webflow",
+   "start": 112853,
+   "stayed": 63515,
+   "switched": 8585,
+   "gone": 40753,
+   "toNoCms": 6217,
+   "toOtherCms": 2368
+  },
+  {
+   "name": "Duda",
+   "start": 93415,
+   "stayed": 59250,
+   "switched": 4284,
+   "gone": 29881,
+   "toNoCms": 2752,
+   "toOtherCms": 1532
+  },
+  {
+   "name": "Tilda",
+   "start": 89061,
+   "stayed": 45930,
+   "switched": 3731,
+   "gone": 39400,
+   "toNoCms": 2861,
+   "toOtherCms": 870
+  },
+  {
+   "name": "PrestaShop",
+   "start": 88274,
+   "stayed": 59816,
+   "switched": 3939,
+   "gone": 24519,
+   "toNoCms": 1824,
+   "toOtherCms": 2115
+  },
+  {
+   "name": "No CMS",
+   "start": 7279996,
+   "stayed": 4115465,
+   "switched": 106423,
+   "gone": 3058108,
+   "toNoCms": 0,
+   "toOtherCms": 106423
+  }
+ ],
+ "moves": [
+  {
+   "from": "WordPress",
+   "to": "No CMS",
+   "sites": 160453,
+   "fromStart": 5537265
+  },
+  {
+   "from": "No CMS",
+   "to": "WordPress",
+   "sites": 54496,
+   "fromStart": 7279996
+  },
+  {
+   "from": "Shopify",
+   "to": "No CMS",
+   "sites": 24349,
+   "fromStart": 659774
+  },
+  {
+   "from": "No CMS",
+   "to": "Shopify",
+   "sites": 13027,
+   "fromStart": 7279996
+  },
+  {
+   "from": "WordPress",
+   "to": "Shopify",
+   "sites": 10838,
+   "fromStart": 5537265
+  },
+  {
+   "from": "Wix",
+   "to": "No CMS",
+   "sites": 10008,
+   "fromStart": 439992
+  },
+  {
+   "from": "Joomla",
+   "to": "No CMS",
+   "sites": 6297,
+   "fromStart": 192467
+  },
+  {
+   "from": "Webflow",
+   "to": "No CMS",
+   "sites": 6217,
+   "fromStart": 112853
+  },
+  {
+   "from": "Pixnet",
+   "to": "No CMS",
+   "sites": 4820,
+   "fromStart": 7516
+  },
+  {
+   "from": "Drupal",
+   "to": "No CMS",
+   "sites": 4425,
+   "fromStart": 157565
+  },
+  {
+   "from": "Joomla",
+   "to": "WordPress",
+   "sites": 4404,
+   "fromStart": 192467
+  },
+  {
+   "from": "Squarespace",
+   "to": "No CMS",
+   "sites": 3955,
+   "fromStart": 246085
+  },
+  {
+   "from": "No CMS",
+   "to": "Duda",
+   "sites": 3317,
+   "fromStart": 7279996
+  },
+  {
+   "from": "1C-Bitrix",
+   "to": "No CMS",
+   "sites": 3232,
+   "fromStart": 81462
+  },
+  {
+   "from": "Drupal",
+   "to": "WordPress",
+   "sites": 2915,
+   "fromStart": 157565
+  },
+  {
+   "from": "WordPress",
+   "to": "Webflow",
+   "sites": 2895,
+   "fromStart": 5537265
+  },
+  {
+   "from": "Tilda",
+   "to": "No CMS",
+   "sites": 2861,
+   "fromStart": 89061
+  },
+  {
+   "from": "Duda",
+   "to": "No CMS",
+   "sites": 2752,
+   "fromStart": 93415
+  },
+  {
+   "from": "No CMS",
+   "to": "Wix",
+   "sites": 2675,
+   "fromStart": 7279996
+  },
+  {
+   "from": "No CMS",
+   "to": "Webflow",
+   "sites": 2336,
+   "fromStart": 7279996
+  }
+ ],
+ "matrix": {
+  "names": [
+   "WordPress",
+   "Shopify",
+   "Wix",
+   "Squarespace",
+   "Joomla",
+   "No CMS"
+  ],
+  "rows": [
+   [
+    3461879,
+    10838,
+    1325,
+    1323,
+    657,
+    160453,
+    15978,
+    1884812
+   ],
+   [
+    1635,
+    446411,
+    47,
+    51,
+    6,
+    24349,
+    585,
+    186690
+   ],
+   [
+    2022,
+    721,
+    274833,
+    653,
+    29,
+    10008,
+    1666,
+    150060
+   ],
+   [
+    1221,
+    525,
+    344,
+    162550,
+    27,
+    3955,
+    1123,
+    76340
+   ],
+   [
+    4404,
+    86,
+    133,
+    56,
+    105084,
+    6297,
+    1004,
+    75403
+   ],
+   [
+    54496,
+    13027,
+    2675,
+    1173,
+    2024,
+    4115465,
+    33028,
+    3058108
+   ]
+  ]
+ }
+}

@@ -2101,11 +2101,14 @@
     margin-bottom: 16px;
 }
 .sp-cms-content .not-prose span {
+    display: block;
+    margin-bottom: 4px;
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.2em;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--terracotta);
+    color: var(--ink-soft);
 }
 .sp-cms-content table {
     width: 100%;

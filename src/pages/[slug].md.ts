@@ -6,7 +6,8 @@ type Entry = CollectionEntry<'blog'> | CollectionEntry<'pages'>;
 
 export async function getStaticPaths() {
     const [posts, pages] = await Promise.all([getCollection('blog'), getCollection('pages')]);
-    const skip = new Set(['videos', 'clicky', 'about-me', 'contact-me', 'contact']);
+    // cms-market-share has its own endpoint, built from the report data.
+    const skip = new Set(['videos', 'clicky', 'about-me', 'contact-me', 'contact', 'cms-market-share']);
     const all: Entry[] = [...posts.filter((p) => !p.data.draft), ...pages.filter((p) => !skip.has(p.id))];
     return all.map((entry) => ({ params: { slug: entry.id } }));
 }

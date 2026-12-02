@@ -9,6 +9,7 @@
         "generate-images": "node --env-file-if-exists=.env scripts/generate-featured-images.mjs",
         "generate:og": "node scripts/generate-og-images.mjs",
         "fetch-transcripts": "node scripts/fetch-transcripts.mjs",
+        "cms:refresh": "node scripts/cms-market-share/refresh.mjs",
         "ai-roi": "node --env-file-if-exists=.env scripts/ai-crawler-roi.mjs",
         "format": "prettier --write 'src/**/*.{ts,tsx,astro}'",
         "format:check": "prettier --check 'src/**/*.{ts,tsx,astro}'",

@@ -1,0 +1,281 @@
+---
+import ReportShell from '../../components/cms/ReportShell.astro';
+import ChartFigure from '../../components/cms/ChartFigure.astro';
+import DataTable from '../../components/cms/DataTable.astro';
+import wpData from '../../data/cms-market-share/wordpress.json';
+import {
+    BANDS,
+    REPO_SQL_URL,
+    colorMap,
+    fmtInt,
+    fmtPct,
+    fmtPoints,
+    gapBeforeFirst,
+    monthLabel,
+    pct,
+    seriesTable,
+    shares,
+    type ChartConfig,
+    type TableData
+} from '../../utils/cms-report';
+
+const title = 'WordPress ecosystem market share';
+const description = 'Monthly usage of WordPress page builders, block libraries and SEO plugins, based on the HTTP Archive crawl.';
+
+type Series = (number | null)[];
+const months: string[] = wpData.months;
+const totals: Series = wpData.totals;
+const wordpress: Series = wpData.wordpress;
+const wordpressNew: Series = wpData.wordpressNew;
+const li = months.length - 1;
+const latest = months[li]!;
+const latestLabel = monthLabel(latest);
+const yi = months.indexOf(`${Number(latest.slice(0, 4)) - 1}${latest.slice(4)}`);
+const mi = li - 1;
+const at = (values: Series, i: number) => (i < 0 ? null : (values[i] ?? null));
+const diff = (a: number | null, b: number | null) => (a === null || b === null ? null : a - b);
+
+type Group = { none: number[]; noneNew: Series; items: { name: string; sites: number[]; newSites: Series }[] };
+const groups = wpData.groups as Record<string, Group>;
+
+/** `from` is the first month of the main chart and its tables. The default is the first month in the data. */
+function build(kind: string, id: string, noun: string, from = months[0]!) {
+    const group = groups[kind]!;
+    const colors = colorMap(group.items.map((item) => item.name));
+    const ofWp = (sites: Series, i: number) => pct(at(sites, i), at(wordpress, i));
+    const ofNew = (newSites: Series, i: number) => pct(at(newSites, i), at(wordpressNew, i));
+    const row = (name: string, sites: Series, newSites: Series) => [
+        name,
+        fmtInt(at(sites, li)),
+        fmtPct(ofWp(sites, li)),
+        fmtPct(pct(at(sites, li), at(totals, li))),
+        fmtPoints(diff(ofWp(sites, li), ofWp(sites, yi))),
+        fmtPoints(diff(ofWp(sites, li), ofWp(sites, mi))),
+        fmtPct(ofNew(newSites, li))
+    ];
+    const rows = [
+        ...group.items.map((item, i) => row(`${i + 1}. ${item.name}`, item.sites, item.newSites)),
+        row('None of these detected', group.none, group.noneNew)
+    ];
+    const table: TableData = {
+        columns: [noun, 'Sites', 'Share of WordPress', 'Share of all', '1 year', '1 month', 'Share of new'],
+        rows,
+        // Share of new WordPress sites: green when above the share of all WordPress sites, red when below.
+        tones: {
+            6: rows.map((r) => {
+                const share = Number.parseFloat(r[2]!);
+                const fresh = Number.parseFloat(r[6]!);
+                if (Number.isNaN(share) || Number.isNaN(fresh) || share === fresh) return null;
+                return fresh > share ? 'pos' : 'neg';
+            })
+        }
+    };
+    // Share of new WordPress sites (solid) against the share of all WordPress sites (dashed).
+    const newTop = group.items.slice(0, 8);
+    const newChart: ChartConfig = {
+        type: 'line',
+        labels: months,
+        modes: ['pct'],
+        bands: BANDS,
+        height: 460,
+        datasets: newTop.flatMap((item, i) => [
+            {
+                label: `${item.name}, new sites`,
+                group: item.name,
+                color: colors[item.name]!,
+                pct: shares(gapBeforeFirst(item.newSites), wordpressNew),
+                hidden: i >= 4
+            },
+            {
+                label: `${item.name}, all sites`,
+                group: item.name,
+                color: colors[item.name]!,
+                dashed: true,
+                pct: shares(gapBeforeFirst(item.sites), wordpress),
+                hidden: i >= 4
+            }
+        ])
+    };
+    const newTables = [
+        seriesTable(
+            months,
+            [{ label: 'New WordPress sites', values: wordpressNew }, ...newTop.map((item) => ({ label: item.name, values: item.newSites }))],
+            (v) => fmtInt(v),
+            'Number of new WordPress sites'
+        ),
+        seriesTable(
+            months,
+            newTop.map((item) => ({ label: item.name, values: shares(item.newSites, wordpressNew) })),
+            (v) => fmtPct(v),
+            'Share of new WordPress sites'
+        )
+    ];
+    const start = Math.max(0, months.indexOf(from));
+    const cut = <T,>(values: T[]) => values.slice(start);
+    const chartMonths = cut(months);
+    const wpCut = cut(wordpress);
+    const top = group.items.slice(0, 8).map((item) => ({ ...item, sites: cut(gapBeforeFirst(item.sites)) }));
+    const chart: ChartConfig = {
+        type: 'line',
+        labels: chartMonths,
+        modes: ['pct', 'count'],
+        datasets: top.map((item) => ({ label: item.name, color: colors[item.name]!, pct: shares(item.sites, wpCut), count: item.sites }))
+    };
+    const tables = [
+        seriesTable(
+            chartMonths,
+            top.map((item) => ({ label: item.name, values: shares(item.sites, wpCut) })),
+            (v) => fmtPct(v),
+            'Share of WordPress sites'
+        ),
+        seriesTable(
+            chartMonths,
+            [{ label: 'WordPress sites', values: wpCut }, ...top.map((item) => ({ label: item.name, values: item.sites }))],
+            (v) => fmtInt(v),
+            'Number of sites'
+        )
+    ];
+    return { id, table, chart, tables, newChart, newTables };
+}
+
+const builders = build('page builder', 'chart-page-builders', 'Page builder');
+// Almost no block library was detected before March 2023, so this chart starts there.
+const BLOCKS_FROM = '2023-03';
+const blocks = build('block library', 'chart-block-libraries', 'Block library', BLOCKS_FROM);
+const seo = build('seo plugin', 'chart-seo-plugins', 'SEO plugin');
+const range = `${monthLabel(months[0]!)} to ${latestLabel}`;
+
+const sections = [
+    { slug: 'page-builders', text: 'Page builders' },
+    { slug: 'block-libraries', text: 'Block libraries' },
+    { slug: 'seo-plugins', text: 'SEO plugins' },
+    { slug: 'method', text: 'Method and caveats' }
+];
+---
+
+<ReportShell
+    title={title}
+    description={description}
+    path="/cms-market-share/wordpress/"
+    crumbs={[{ text: 'CMS market share', href: '/cms-market-share/' }, { text: 'WordPress ecosystem' }]}
+    meta={[
+        { label: 'Data month', value: latestLabel },
+        { label: 'WordPress sites', value: fmtInt(at(wordpress, li)) },
+        { label: 'Source', value: 'HTTP Archive' }
+    ]}
+    sections={sections}
+>
+    <Fragment slot="intro">
+        <p>
+            This page is part of the <a href="/cms-market-share/">CMS market share report</a>. It shows which page builders, block libraries and SEO plugins
+            WordPress sites use. The latest data is from {latestLabel} and covers {fmtInt(at(wordpress, li))} WordPress sites, out of {fmtInt(at(totals, li))} sites
+            in the crawl.
+        </p>
+        <p>
+            The report has no commentary. Commentary is in the <a href="/category/research/">market share analysis</a> posts on my blog.
+        </p>
+    </Fragment>
+
+    <section>
+        <div class="not-prose">
+            <span>{latestLabel}</span>
+            <h2 id="page-builders">Page builders</h2>
+        </div>
+        <p>
+            The ten page builders found most often on WordPress sites in {latestLabel}. A site can use more than one page builder and then counts for each.
+            Changes are in percentage points of the share of WordPress sites.
+        </p>
+        <p>Detection of most page builders started after October 2019. The lines start in the first month a builder was found.</p>
+        <p>
+            A new site is a WordPress site that was not in the crawl 12 months earlier. The share of new sites is green when it is above the share of all
+            WordPress sites, and red when it is below.
+        </p>
+        <DataTable table={builders.table} hideOnMobile={[3, 5]} />
+        <ChartFigure id={builders.id} caption={`Share of WordPress sites per page builder, ${range}.`} config={builders.chart} tables={builders.tables} />
+        <h3 id="page-builders-new">Page builders on new WordPress sites</h3>
+        <p>
+            The solid line is a page builder's share of new WordPress sites. The dashed line is its share of all WordPress sites. A WordPress site that was in
+            the crawl a year earlier on another platform does not count as new.
+        </p>
+        <ChartFigure
+            id="chart-page-builders-new"
+            caption={`Share of new WordPress sites (solid) and share of all WordPress sites (dashed) per page builder, ${range}.`}
+            config={builders.newChart}
+            tables={builders.newTables}
+            note="Shaded years: the crawl grew a lot, so most new sites then are sites added to the crawl."
+        />
+    </section>
+
+    <section>
+        <div class="not-prose">
+            <span>{latestLabel}</span>
+            <h2 id="block-libraries">Block libraries</h2>
+        </div>
+        <p>
+            Block libraries add blocks to the WordPress block editor. These are the block libraries found on WordPress sites in {latestLabel}. A site can use
+            more than one and then counts for each.
+        </p>
+        <p>
+            The chart starts in {monthLabel(BLOCKS_FROM)}. Of the libraries in the chart, only GoDaddy CoBlocks was detected before that month, from February
+            2022. The lines start in the first month a library was found.
+        </p>
+        <p>The last column is the share of new WordPress sites, with the same colours as above.</p>
+        <DataTable table={blocks.table} hideOnMobile={[3, 5]} />
+        <ChartFigure
+            id={blocks.id}
+            caption={`Share of WordPress sites per block library, ${monthLabel(BLOCKS_FROM)} to ${latestLabel}.`}
+            config={blocks.chart}
+            tables={blocks.tables}
+        />
+    </section>
+
+    <section>
+        <div class="not-prose">
+            <span>{latestLabel}</span>
+            <h2 id="seo-plugins">SEO plugins</h2>
+        </div>
+        <p>
+            The SEO plugins found on WordPress sites in {latestLabel}. This report tracks Yoast SEO, RankMath SEO, All in One SEO, The SEO Framework and Slim
+            SEO. A site can run more than one and then counts for each.
+        </p>
+        <p>
+            Note: tracking of All in One SEO did not work until July 2024. This <a href="https://github.com/HTTPArchive/wappalyzer/pull/35">has been fixed</a> since.
+            The numbers for All in One SEO before July 2024 are too low.
+        </p>
+        <p>The last column is the share of new WordPress sites, with the same colours as above.</p>
+        <DataTable table={seo.table} hideOnMobile={[3, 5]} />
+        <ChartFigure id={seo.id} caption={`Share of WordPress sites per SEO plugin, ${range}.`} config={seo.chart} tables={seo.tables} />
+    </section>
+
+    <section>
+        <div class="not-prose">
+            <span>About the data</span>
+            <h2 id="method">Method and caveats</h2>
+        </div>
+        <ul class="cms-list">
+            <li>
+                The data and definitions are the same as on the <a href="/cms-market-share/#method">main report</a>: the mobile crawl of the HTTP Archive, one
+                root page per site, one crawl per month.
+            </li>
+            <li>A WordPress site is a site on which the crawl detected WordPress.</li>
+            <li>
+                New WordPress site: a WordPress site in a crawl that was not in the crawl exactly 12 months earlier. The share of new sites is a percentage of
+                new WordPress sites. In 2019 and 2022 the crawl grew a lot, so most new sites in those years are sites added to the crawl.
+            </li>
+            <li>The main share on this page is a percentage of WordPress sites. The tables also give the share of all sites in the crawl.</li>
+            <li>
+                The previous version of this report gave each site one page builder, chosen by name order. This version counts every page builder on a site.
+                Numbers for builders that are often used together are higher than before.
+            </li>
+            <li>A plugin can be active on a site without being detected, for example when it adds nothing to the page that the crawl can see.</li>
+            <li>
+                Detection of WordPress plugins was weak in 2021. Yoast SEO, for example, shows a dip in that year that comes from detection and not from use.
+            </li>
+        </ul>
+        <p>
+            The query is <a href={`${REPO_SQL_URL}/06_wordpress.sql`}>06_wordpress.sql</a>. It reads the per-site table that <a
+                href={`${REPO_SQL_URL}/01_sites.sql`}>01_sites.sql</a
+            > builds. The data on this page was last refreshed on {wpData.generated}.
+        </p>
+    </section>
+</ReportShell>

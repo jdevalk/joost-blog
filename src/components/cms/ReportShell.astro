@@ -1,0 +1,648 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SchemaGraph from '../SchemaGraph.astro';
+import TableOfContents from '../TableOfContents.astro';
+import type { SchemaPageContext } from '../../utils/schema';
+import { canonicalUrl } from '../../utils/schema/constants';
+
+interface Props {
+    title: string;
+    description: string;
+    path: string;
+    /** Breadcrumb trail after "Home". The last entry is the current page. */
+    crumbs: { text: string; href?: string }[];
+    /** Shown in the hero, for example "Data month · October 2026". */
+    meta: { label: string; value: string }[];
+    sections: { slug: string; text: string }[];
+}
+
+const { title, description, path, crumbs, meta, sections } = Astro.props;
+// "market share" is set in italics in the page title.
+const EMPHASIS = 'market share';
+const [titleBefore, titleAfter = ''] = title.split(EMPHASIS);
+
+const pageContext: SchemaPageContext = {
+    pageType: 'page',
+    canonicalUrl: canonicalUrl(path),
+    title,
+    description
+};
+---
+
+<BaseLayout title={title} description={description}>
+    <SchemaGraph pageContext={pageContext} />
+
+    <div class="sp-root sp-blocks sp-post" data-pagefind-body>
+        <section class="sp-post-hero">
+            <div class="sp-section-inner">
+                <nav class="sp-post-crumbs" aria-label="Breadcrumb">
+                    <a href="/">Home</a>
+                    {
+                        crumbs.map((crumb) => (
+                            <>
+                                <span class="sep">/</span>
+                                {crumb.href ? <a href={crumb.href}>{crumb.text}</a> : <span aria-current="page">{crumb.text}</span>}
+                            </>
+                        ))
+                    }
+                </nav>
+                <h1 class="sp-post-title">{titleBefore}<em>{EMPHASIS}</em>{titleAfter}</h1>
+                <div class="sp-post-meta-row">
+                    {
+                        meta.map((item) => (
+                            <span>
+                                {item.label} · <strong>{item.value}</strong>
+                            </span>
+                        ))
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section class="sp-post-body sp-cms-body">
+            <div class="sp-post-grid">
+                <TableOfContents headings={sections.map((s) => ({ depth: 2, slug: s.slug, text: s.text }))} />
+                <div>
+                    <div class="sp-cms-intro">
+                        <slot name="intro" />
+                    </div>
+                    <article class="sp-cms-content">
+                        <slot />
+                    </article>
+                </div>
+            </div>
+        </section>
+    </div>
+</BaseLayout>
+
+<script>
+    function initToc() {
+        const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+        if (links.length === 0) return;
+        const headingIds = Array.from(links).map((l) => l.hash.slice(1));
+        const headings = headingIds.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);
+        if (headings.length === 0) return;
+
+        const tocEl = document.querySelector<HTMLElement>('.sp-post-toc');
+        const toggleBtn = document.querySelector<HTMLButtonElement>('[data-toc-toggle]');
+        const currentLabel = document.querySelector<HTMLElement>('[data-toc-current]');
+
+        const setOpen = (open: boolean) => {
+            if (!tocEl || !toggleBtn) return;
+            tocEl.dataset.tocOpen = open ? 'true' : 'false';
+            toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+
+        const setActive = (active: string | null) => {
+            let activeLink: HTMLAnchorElement | null = null;
+            links.forEach((link) => {
+                const isActive = active !== null && link.hash === `#${active}`;
+                link.classList.toggle('active', isActive);
+                if (isActive) activeLink = link;
+            });
+            if (currentLabel) {
+                const heading = activeLink && active ? document.getElementById(active) : null;
+                currentLabel.textContent = heading?.textContent?.trim() || 'Top of page';
+            }
+        };
+
+        if (toggleBtn && tocEl) {
+            toggleBtn.addEventListener('click', () => setOpen(tocEl.dataset.tocOpen !== 'true'));
+            tocEl.addEventListener('click', (e) => {
+                const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-toc-link]');
+                if (link) {
+                    setActive(link.hash.slice(1));
+                    setOpen(false);
+                }
+            });
+            document.addEventListener('click', (e) => {
+                if (tocEl.dataset.tocOpen !== 'true') return;
+                if (!tocEl.contains(e.target as Node)) setOpen(false);
+            });
+
+            const hero = document.querySelector<HTMLElement>('.sp-post-hero');
+            if (hero) {
+                const heroObserver = new IntersectionObserver(
+                    (entries) => {
+                        tocEl.dataset.tocVisible = entries[0]!.isIntersecting ? 'false' : 'true';
+                        if (entries[0]!.isIntersecting) setOpen(false);
+                    },
+                    { threshold: 0 }
+                );
+                heroObserver.observe(hero);
+            }
+        }
+
+        const observer = new IntersectionObserver(
+            () => {
+                let active: string | null = null;
+                for (const heading of headings) {
+                    if (heading.getBoundingClientRect().top <= 220) active = heading.id;
+                }
+                setActive(active);
+            },
+            { rootMargin: '-180px 0px -70% 0px', threshold: 0 }
+        );
+        headings.forEach((h) => observer.observe(h));
+    }
+    initToc();
+</script>
+
+<script is:inline>
+    (function () {
+        var CHART_SRC = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js';
+
+        function format(mode, value) {
+            if (value === null || value === undefined) return 'n/a';
+            return mode === 'pct' ? value + '%' : Number(value).toLocaleString('en-US');
+        }
+
+        // Shades the periods in which the crawl grew a lot.
+        var bandsPlugin = {
+            id: 'cmsBands',
+            beforeDatasetsDraw: function (chart, args, options) {
+                var bands = (options && options.bands) || [];
+                var labels = chart.data.labels;
+                var area = chart.chartArea;
+                var ctx = chart.ctx;
+                var step = labels.length > 1 ? chart.scales.x.getPixelForValue(1) - chart.scales.x.getPixelForValue(0) : 0;
+                bands.forEach(function (band) {
+                    var first = -1;
+                    var last = -1;
+                    labels.forEach(function (l, i) {
+                        if (l >= band.from && l <= band.to) {
+                            if (first < 0) first = i;
+                            last = i;
+                        }
+                    });
+                    if (first < 0) return;
+                    var x0 = Math.max(area.left, chart.scales.x.getPixelForValue(first) - step / 2);
+                    var x1 = Math.min(area.right, chart.scales.x.getPixelForValue(last) + step / 2);
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(120, 113, 108, 0.16)';
+                    ctx.fillRect(x0, area.top, x1 - x0, area.bottom - area.top);
+                    ctx.fillStyle = 'rgba(87, 83, 78, 0.95)';
+                    ctx.font = '11px sans-serif';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(band.label + ' ' + band.from.slice(0, 4), x0 + 4, area.top + 4);
+                    ctx.restore();
+                });
+            }
+        };
+
+        // The site's name in the top right corner, above the plot, so a screenshot of a chart keeps its source.
+        var watermarkPlugin = {
+            id: 'cmsWatermark',
+            afterDraw: function (chart) {
+                var area = chart.chartArea;
+                var ctx = chart.ctx;
+                var styles = getComputedStyle(document.documentElement);
+                ctx.save();
+                ctx.globalAlpha = 0.75;
+                ctx.fillStyle = styles.getPropertyValue('--ink-soft').trim() || '#4e5666';
+                ctx.font = "500 14px 'Domaine Display', Georgia, serif";
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('joost.blog', area.right, area.top - 6);
+                ctx.restore();
+            }
+        };
+
+        function buildLegend(chart, container) {
+            while (container.firstChild) container.firstChild.remove();
+            var ul = document.createElement('ul');
+            var seen = {};
+            chart.data.datasets.forEach(function (dataset, i) {
+                var group = dataset.cmsGroup;
+                if (seen[group]) return;
+                seen[group] = true;
+                var hidden = !chart.isDatasetVisible(i);
+                var li = document.createElement('li');
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.setAttribute('aria-pressed', hidden ? 'false' : 'true');
+                button.style.opacity = hidden ? '0.45' : '1';
+                var dot = document.createElement('span');
+                dot.className = 'dot';
+                dot.style.backgroundColor = dataset.borderColor;
+                var text = document.createElement('span');
+                text.textContent = group;
+                text.style.textDecoration = hidden ? 'line-through' : 'none';
+                button.appendChild(dot);
+                button.appendChild(text);
+                button.addEventListener('click', function () {
+                    chart.data.datasets.forEach(function (d, j) {
+                        if (d.cmsGroup === group) chart.setDatasetVisibility(j, hidden);
+                    });
+                    chart.update();
+                    buildLegend(chart, container);
+                });
+                li.appendChild(button);
+                ul.appendChild(li);
+            });
+            container.appendChild(ul);
+        }
+
+        function valueAxis(config, mode) {
+            return {
+                beginAtZero: true,
+                min: 0,
+                max: config.stacked && mode === 'pct' ? 100 : undefined,
+                stacked: !!config.stacked,
+                grid: { color: 'rgba(128, 128, 128, 0.2)' },
+                ticks: {
+                    callback: function (value) {
+                        return format(mode, value);
+                    }
+                }
+            };
+        }
+
+        function initFigure(figure) {
+            var canvas = figure.querySelector('canvas');
+            var config = JSON.parse(figure.querySelector('script[type="application/json"]').textContent);
+            var mode = config.modes[0];
+            var existing = Chart.getChart(canvas);
+            if (existing) existing.destroy();
+
+            var datasets = config.datasets.map(function (d) {
+                return {
+                    label: d.label,
+                    cmsGroup: d.group || d.label,
+                    cmsSource: d,
+                    data: d[mode],
+                    hidden: !!d.hidden,
+                    borderColor: d.color,
+                    backgroundColor: d.color,
+                    borderWidth: config.type === 'line' ? 2 : 0,
+                    borderDash: d.dashed ? [6, 4] : [],
+                    pointRadius: 0,
+                    pointHoverRadius: 5,
+                    spanGaps: false
+                };
+            });
+
+            var categoryAxis = {
+                stacked: !!config.stacked,
+                grid: { display: false },
+                ticks: { maxRotation: 0, autoSkipPadding: 16, autoSkip: config.type === 'line' }
+            };
+            function scales(m) {
+                return config.horizontal ? { x: valueAxis(config, m), y: categoryAxis } : { x: categoryAxis, y: valueAxis(config, m) };
+            }
+
+            var chart = new Chart(canvas, {
+                type: config.type,
+                data: { labels: config.labels, datasets: datasets },
+                options: {
+                    indexAxis: config.horizontal ? 'y' : 'x',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    layout: { padding: { top: 22 } },
+                    interaction: { mode: 'index', intersect: false, axis: config.horizontal ? 'y' : 'x' },
+                    scales: scales(mode),
+                    plugins: {
+                        legend: { display: false },
+                        cmsBands: { bands: config.bands || [] },
+                        tooltip: {
+                            itemSort: function (a, b) {
+                                return config.stacked ? 0 : b.raw - a.raw;
+                            },
+                            callbacks: {
+                                label: function (item) {
+                                    return item.dataset.label + ': ' + format(mode, item.raw);
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [bandsPlugin, watermarkPlugin]
+            });
+
+            var legend = figure.querySelector('.chart-legend');
+            buildLegend(chart, legend);
+
+            figure.querySelectorAll('.cms-switch button').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    mode = button.getAttribute('data-mode');
+                    figure.querySelectorAll('.cms-switch button').forEach(function (b) {
+                        b.setAttribute('aria-pressed', b === button ? 'true' : 'false');
+                    });
+                    chart.data.datasets.forEach(function (d) {
+                        d.data = d.cmsSource[mode];
+                    });
+                    chart.options.scales = scales(mode);
+                    chart.update();
+                });
+            });
+        }
+
+        function loadChartJs() {
+            return new Promise(function (resolve, reject) {
+                if (typeof Chart !== 'undefined') return resolve();
+                var script = document.createElement('script');
+                script.src = CHART_SRC;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+
+        function init() {
+            var figures = document.querySelectorAll('[data-cms-chart]');
+            if (!figures.length) return;
+            loadChartJs().then(function () {
+                var ink = getComputedStyle(document.documentElement).getPropertyValue('--ink-soft').trim();
+                if (ink) Chart.defaults.color = ink;
+                figures.forEach(initFigure);
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    })();
+</script>
+
+<style is:global>
+    .sp-cms-content .cms-figure {
+        margin: 24px 0 40px;
+    }
+    .sp-cms-content .cms-figure figcaption {
+        font-family: var(--font-text);
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 12px;
+    }
+    .sp-cms-content .cms-switch {
+        display: inline-flex;
+        border: 1px solid var(--parchment-3);
+        margin-bottom: 12px;
+    }
+    .sp-cms-content .cms-switch button {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 7px 12px;
+        background: transparent;
+        color: var(--ink-soft);
+        border: 0;
+        cursor: pointer;
+    }
+    .sp-cms-content .cms-switch button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--parchment);
+    }
+    /* A panel lighter than the page, so light chart colours stay visible. */
+    .sp-cms-content .cms-panel {
+        background: color-mix(in srgb, var(--parchment) 35%, #fff);
+        border: 1px solid var(--parchment-3);
+        padding: 16px 16px 12px;
+    }
+    .sp-cms-content .cms-canvas {
+        position: relative;
+        width: 100%;
+    }
+    .sp-cms-content .chart-legend ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        list-style: none;
+        padding: 10px 0 0;
+        margin: 0;
+    }
+    .sp-cms-content .chart-legend button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-text);
+        font-size: 13px;
+        color: var(--ink);
+        background: transparent;
+        border: 0;
+        padding: 3px 0;
+        cursor: pointer;
+    }
+    .sp-cms-content .chart-legend .dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .sp-cms-content p.cms-note {
+        font-size: 13px;
+        color: var(--ink-soft);
+        margin: 8px 0 0;
+    }
+    .sp-cms-content .cms-details {
+        margin-top: 12px;
+    }
+    .sp-cms-content .cms-details summary {
+        font-family: var(--font-text);
+        font-size: 14px;
+        color: var(--dusk);
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+    .sp-cms-content .cms-details[open] summary {
+        margin-bottom: 12px;
+    }
+    /* The report has no margin notes, so the content takes the full width next to the table of contents. */
+    @media (min-width: 901px) {
+        .sp-cms-body .sp-post-grid {
+            grid-template-columns: 220px minmax(0, 1fr) !important;
+            gap: 48px;
+        }
+    }
+    .sp-cms-content .cms-table.rounded-xl {
+        overflow-x: auto;
+        margin-bottom: 28px;
+        background: color-mix(in srgb, var(--parchment) 35%, #fff);
+    }
+    .sp-cms-content .cms-table table {
+        font-size: 14px;
+        line-height: 1.35;
+    }
+    .sp-cms-content .cms-table caption {
+        caption-side: top;
+        text-align: left;
+        padding: 12px 14px 10px;
+        font-family: var(--font-text);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        border-bottom: 1px solid var(--parchment-3);
+    }
+    .sp-cms-content .cms-table thead th {
+        padding: 10px 12px;
+        vertical-align: bottom;
+        line-height: 1.3;
+        letter-spacing: 0.06em;
+        border-bottom: 1px solid var(--ink);
+        background: var(--parchment-2);
+    }
+    .sp-cms-content .cms-table td,
+    .sp-cms-content .cms-table th[scope='row'] {
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--parchment-3);
+    }
+    .sp-cms-content .cms-table th[scope='row'] {
+        text-align: left;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--ink);
+    }
+    .sp-cms-content .cms-table tbody tr:nth-child(even) > * {
+        background: color-mix(in srgb, var(--parchment-2) 55%, transparent);
+    }
+    .sp-cms-content .cms-table tbody tr:hover > * {
+        background: var(--parchment-2);
+    }
+    .sp-cms-content .cms-table tbody tr:last-child > * {
+        border-bottom: 0;
+    }
+    .sp-cms-content .cms-table .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+    /* Teal and red from the Progress Planner chart palette, mixed with the ink colour so both stay readable. */
+    .sp-cms-content .cms-table td.pos {
+        color: color-mix(in srgb, #048c87 80%, var(--ink));
+        font-weight: 600;
+    }
+    .sp-cms-content .cms-table td.neg {
+        color: color-mix(in srgb, #cf2441 85%, var(--ink));
+        font-weight: 600;
+    }
+    .sp-cms-content .cms-table td.num {
+        white-space: nowrap;
+    }
+    /* Long tables: smaller type, a fixed height, and a header that stays in view. */
+    .sp-cms-content .cms-table.compact {
+        max-height: 440px;
+        overflow-y: auto;
+    }
+    .sp-cms-content .cms-table.compact table {
+        font-size: 12.5px;
+    }
+    .sp-cms-content .cms-table.compact thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 8px 6px;
+        font-size: 9.5px;
+        letter-spacing: 0.02em;
+    }
+    .sp-cms-content .cms-table.compact td,
+    .sp-cms-content .cms-table.compact th[scope='row'] {
+        padding: 5px 6px;
+        font-size: 12.5px;
+        white-space: nowrap;
+    }
+    @media (max-width: 600px) {
+        .sp-cms-content .cms-table .m-hide {
+            display: none;
+        }
+        .sp-cms-content .cms-table table,
+        .sp-cms-content .cms-table td,
+        .sp-cms-content .cms-table th[scope='row'] {
+            font-size: 12px !important;
+        }
+        .sp-cms-content .cms-table td,
+        .sp-cms-content .cms-table th[scope='row'],
+        .sp-cms-content .cms-table thead th {
+            padding-left: 5px !important;
+            padding-right: 5px !important;
+        }
+        .sp-cms-content .cms-table thead th {
+            font-size: 9px;
+            letter-spacing: 0;
+        }
+    }
+    @media (max-width: 900px) {
+        .sp-cms-content .cms-table table {
+            font-size: 13px;
+        }
+        .sp-cms-content .cms-table thead th {
+            padding: 8px 6px;
+            font-size: 10px;
+            letter-spacing: 0.02em;
+        }
+        .sp-cms-content .cms-table td,
+        .sp-cms-content .cms-table th[scope='row'] {
+            padding: 7px 6px;
+            font-size: 13px;
+        }
+    }
+    .sp-cms-content .cms-facts {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0 0 28px;
+    }
+    .sp-cms-content .cms-facts div {
+        background: color-mix(in srgb, var(--parchment) 35%, #fff);
+        border: 1px solid var(--parchment-3);
+        border-top: 2px solid var(--ink);
+        padding: 16px 16px 14px;
+    }
+    .sp-cms-content .cms-facts dt {
+        font-family: var(--font-text);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 10px;
+    }
+    .sp-cms-content .cms-facts dd {
+        margin: 0;
+    }
+    .sp-cms-content .cms-fact-value {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 32px;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+    }
+    .sp-cms-content .cms-fact-sub {
+        display: block;
+        margin-top: 8px;
+        font-family: var(--font-text);
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--ink-soft);
+    }
+    @media (max-width: 1280px) {
+        .sp-cms-content .cms-facts {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 420px) {
+        .sp-cms-content .cms-facts {
+            grid-template-columns: 1fr;
+        }
+    }
+    .sp-cms-content a {
+        color: var(--dusk);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+    .sp-cms-content ul.cms-list {
+        font-family: var(--font-text);
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--ink-soft);
+        margin: 0 0 12px;
+        padding-left: 20px;
+        list-style: disc;
+    }
+</style>

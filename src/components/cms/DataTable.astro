@@ -1,0 +1,56 @@
+---
+import type { TableData } from '../../utils/cms-report';
+
+interface Props {
+    table: TableData;
+    /** Columns from this index on are numbers and align right. */
+    numericFrom?: number;
+    /** Smaller type and a fixed height, for long tables with many columns. */
+    compact?: boolean;
+    /** Column indexes to leave out on narrow screens. */
+    hideOnMobile?: number[];
+}
+
+const { table, numericFrom = 1, compact = false, hideOnMobile = [] } = Astro.props;
+// Changes are written with a sign (see fmtPoints). Rises show green, falls red.
+const sign = (cell: string | number) => (typeof cell !== 'string' ? null : /^\+\d/.test(cell) ? 'pos' : /^−\d/.test(cell) ? 'neg' : null);
+---
+
+<div class:list={['cms-table', 'rounded-xl', { compact }]}>
+    <table>
+        {table.caption && <caption>{table.caption}</caption>}
+        <thead>
+            <tr>
+                {
+                    table.columns.map((column, i) => (
+                        <th scope="col" class:list={{ num: i >= numericFrom, 'm-hide': hideOnMobile.includes(i) }}>
+                            {column}
+                        </th>
+                    ))
+                }
+            </tr>
+        </thead>
+        <tbody>
+            {
+                table.rows.map((row, r) => (
+                    <tr>
+                        {row.map((cell, i) =>
+                            i === 0 ? (
+                                <th scope="row">{cell}</th>
+                            ) : (
+                                <td
+                                    class:list={[
+                                        { num: i >= numericFrom, 'm-hide': hideOnMobile.includes(i) },
+                                        table.tones?.[i] ? table.tones[i]![r] : sign(cell)
+                                    ]}
+                                >
+                                    {cell}
+                                </td>
+                            )
+                        )}
+                    </tr>
+                ))
+            }
+        </tbody>
+    </table>
+</div>

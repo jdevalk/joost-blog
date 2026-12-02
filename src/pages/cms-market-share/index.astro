@@ -1,0 +1,700 @@
+---
+import ReportShell from '../../components/cms/ReportShell.astro';
+import ChartFigure from '../../components/cms/ChartFigure.astro';
+import DataTable from '../../components/cms/DataTable.astro';
+import platformData from '../../data/cms-market-share/platforms.json';
+import rankData from '../../data/cms-market-share/rank.json';
+import flowData from '../../data/cms-market-share/flows.json';
+import noCmsData from '../../data/cms-market-share/no-cms.json';
+import shopData from '../../data/cms-market-share/ecommerce.json';
+import {
+    BANDS,
+    NO_CMS,
+    REPO_SQL_URL,
+    colorMap,
+    fmtInt,
+    fmtPct,
+    fmtPoints,
+    label,
+    monthLabel,
+    pct,
+    round,
+    seriesTable,
+    shares,
+    type ChartConfig,
+    type TableData
+} from '../../utils/cms-report';
+
+const title = 'CMS market share';
+const description = 'Monthly CMS market share from the HTTP Archive: share of all sites and of new sites for WordPress, Shopify, Wix and more.';
+
+type Series = (number | null)[];
+const months: string[] = platformData.months;
+const totals: Series = platformData.totals.sites;
+const totalNew: Series = platformData.totals.newSites;
+const li = months.length - 1;
+const latest = months[li]!;
+const latestLabel = monthLabel(latest);
+const yearBefore = (m: string) => `${Number(m.slice(0, 4)) - 1}${m.slice(4)}`;
+const yi = months.indexOf(yearBefore(latest));
+const mi = li - 1;
+const at = (values: Series, i: number) => (i < 0 ? null : (values[i] ?? null));
+const diff = (a: number | null, b: number | null) => (a === null || b === null ? null : a - b);
+
+const all = platformData.platforms as { name: string; sites: Series; newSites: Series }[];
+const cms = all.filter((p) => p.name !== NO_CMS);
+const noCms = all.find((p) => p.name === NO_CMS)!;
+const colors = colorMap(cms.map((p) => p.name));
+
+// ---- 1. Headline ----------------------------------------------------------
+const shareAt = (p: { sites: Series }, i: number) => pct(at(p.sites, i), at(totals, i));
+const headlineRow = (name: string, p: { sites: Series; newSites: Series }) => [
+    name,
+    fmtInt(at(p.sites, li)),
+    fmtPct(shareAt(p, li)),
+    fmtPoints(diff(shareAt(p, li), shareAt(p, yi))),
+    fmtPoints(diff(shareAt(p, li), shareAt(p, mi))),
+    fmtPct(pct(at(p.newSites, li), at(totalNew, li)))
+];
+const headlineRows = [
+    ...cms.slice(0, 20).map((p, i) => [`${i + 1}. ${p.name}`, ...headlineRow(p.name, p).slice(1)]),
+    headlineRow('Any CMS', platformData.anyCms),
+    headlineRow(label(NO_CMS), noCms)
+];
+// The four numbers above the table. Each has one line of context.
+const yearLabel = yi >= 0 ? monthLabel(months[yi]!) : null;
+const since = yearLabel ? ` since ${yearLabel}` : ' in 12 months';
+const anyShare = (i: number) => pct(at(platformData.anyCms.sites, i), at(totals, i));
+const largest = cms[0]!;
+const facts = [
+    {
+        label: 'Sites in the crawl',
+        value: fmtInt(at(totals, li)),
+        sub: yearLabel ? `${fmtInt(at(totals, yi))} in ${yearLabel}` : 'Mobile crawl, home pages'
+    },
+    {
+        label: 'New sites',
+        value: fmtInt(at(totalNew, li)),
+        sub: `${fmtPct(pct(at(totalNew, li), at(totals, li)), 1)} of sites is new in this crawl`
+    },
+    {
+        label: 'Sites with a CMS',
+        value: fmtPct(anyShare(li), 1),
+        sub: `${fmtPoints(diff(anyShare(li), anyShare(yi)))}${since}`
+    },
+    {
+        label: `Largest CMS: ${largest.name}`,
+        value: fmtPct(shareAt(largest, li), 1),
+        sub: `${fmtPoints(diff(shareAt(largest, li), shareAt(largest, yi)))}${since}`
+    }
+];
+
+// Share of new sites: green when above the platform's share of all sites, red when below.
+// Compared as shown, so two equal rounded numbers get no colour.
+const parsePct = (cell: string) => Number.parseFloat(cell);
+const headline: TableData = {
+    columns: ['Platform', 'Sites', 'Share', '1 year', '1 month', 'Share of new'],
+    rows: headlineRows,
+    tones: {
+        5: headlineRows.map((row) => {
+            const share = parsePct(row[2]!);
+            const ofNew = parsePct(row[5]!);
+            if (Number.isNaN(share) || Number.isNaN(ofNew) || share === ofNew) return null;
+            return ofNew > share ? 'pos' : 'neg';
+        })
+    }
+};
+
+// ---- 2. Share over time ---------------------------------------------------
+const top10 = cms.slice(0, 10);
+const overTime = [...top10, noCms];
+const shareChart: ChartConfig = {
+    type: 'line',
+    labels: months,
+    modes: ['pct', 'count'],
+    bands: BANDS,
+    datasets: overTime.map((p) => ({ label: label(p.name), color: colors[p.name]!, pct: shares(p.sites, totals), count: p.sites }))
+};
+const shareTables = [
+    seriesTable(
+        months,
+        overTime.map((p) => ({ label: label(p.name), values: shares(p.sites, totals) })),
+        (v) => fmtPct(v),
+        'Share of all sites'
+    ),
+    seriesTable(
+        months,
+        overTime.map((p) => ({ label: label(p.name), values: p.sites })),
+        (v) => fmtInt(v),
+        'Number of sites'
+    )
+];
+
+// ---- 3. What new sites pick -----------------------------------------------
+const wordpress = cms.find((p) => p.name === 'WordPress')!;
+const otherCms = {
+    name: 'Other CMS',
+    sites: platformData.anyCms.sites.map((v: number | null, i: number) => diff(v, at(wordpress.sites, i))),
+    newSites: platformData.anyCms.newSites.map((v: number | null, i: number) => diff(v, at(wordpress.newSites, i)))
+};
+const newGroups = [wordpress, otherCms, noCms, ...top10.filter((p) => p.name !== 'WordPress').slice(0, 7)];
+const shownByDefault = ['WordPress', 'Other CMS', NO_CMS];
+const newChart: ChartConfig = {
+    type: 'line',
+    labels: months,
+    modes: ['pct'],
+    bands: BANDS,
+    height: 460,
+    datasets: newGroups.flatMap((p) => [
+        {
+            label: `${label(p.name)}, new sites`,
+            group: label(p.name),
+            color: colors[p.name]!,
+            pct: shares(p.newSites, totalNew),
+            hidden: !shownByDefault.includes(p.name)
+        },
+        {
+            label: `${label(p.name)}, all sites`,
+            group: label(p.name),
+            color: colors[p.name]!,
+            dashed: true,
+            pct: shares(p.sites, totals),
+            hidden: !shownByDefault.includes(p.name)
+        }
+    ])
+};
+const newLatest: TableData = {
+    caption: `New sites in ${latestLabel}, by platform`,
+    columns: ['Platform', 'New sites', 'Share of new sites', 'Share of all sites', 'Difference (points)'],
+    rows: [wordpress, otherCms, noCms, ...top10.filter((p) => p.name !== 'WordPress').slice(0, 7)].map((p) => {
+        const ofNew = pct(at(p.newSites, li), at(totalNew, li));
+        const ofAll = pct(at(p.sites, li), at(totals, li));
+        return [label(p.name), fmtInt(at(p.newSites, li)), fmtPct(ofNew), fmtPct(ofAll), fmtPoints(diff(ofNew, ofAll))];
+    })
+};
+const mainGroups = [wordpress, otherCms, noCms];
+const newTables: TableData[] = [
+    {
+        caption: 'Sites, new sites, and the share of new sites and of all sites',
+        columns: ['Month', 'All sites', 'New sites', ...mainGroups.flatMap((p) => [`${label(p.name)}, new`, `${label(p.name)}, all`])],
+        rows: months
+            .map((m, i) => [
+                m,
+                fmtInt(at(totals, i)),
+                fmtInt(at(totalNew, i)),
+                ...mainGroups.flatMap((p) => [fmtPct(pct(at(p.newSites, i), at(totalNew, i))), fmtPct(pct(at(p.sites, i), at(totals, i)))])
+            ])
+            .reverse()
+    },
+    seriesTable(
+        months,
+        newGroups.map((p) => ({ label: label(p.name), values: shares(p.newSites, totalNew) })),
+        (v) => fmtPct(v),
+        'Share of new sites per platform'
+    ),
+    seriesTable(
+        months,
+        newGroups.map((p) => ({ label: label(p.name), values: p.newSites })),
+        (v) => fmtInt(v),
+        'Number of new sites per platform'
+    )
+];
+
+// ---- 4. Where sites go ----------------------------------------------------
+const flowFrom = monthLabel(flowData.from);
+const flowTo = monthLabel(flowData.to);
+const flows = flowData.platforms;
+const flowParts = [
+    { key: 'stayed', label: 'Stayed', color: '#5d518d' },
+    { key: 'switched', label: 'Switched', color: '#faa310' },
+    { key: 'gone', label: 'No longer in the data', color: '#a7a0c5' }
+] as const;
+const flowChart: ChartConfig = {
+    type: 'bar',
+    labels: flows.map((f) => label(f.name)),
+    modes: ['pct'],
+    stacked: true,
+    horizontal: true,
+    height: 60 + flows.length * 34,
+    datasets: flowParts.map((part) => ({ label: part.label, color: part.color, pct: flows.map((f) => round(pct(f[part.key], f.start))) }))
+};
+const flowTable: TableData = {
+    caption: `Share of the sites in the ${flowFrom} crawl, by where they were in ${flowTo}`,
+    columns: ['Platform', 'Sites', 'Stayed', 'Switched', 'No longer in the data'],
+    rows: flows.map((f) => [label(f.name), fmtInt(f.start), fmtPct(pct(f.stayed, f.start)), fmtPct(pct(f.switched, f.start)), fmtPct(pct(f.gone, f.start))])
+};
+const flowCounts: TableData = {
+    caption: `Number of sites in the ${flowFrom} crawl, by where they were in ${flowTo}`,
+    columns: ['Platform', 'Sites', 'Stayed', 'To another CMS', 'To no CMS', 'No longer in the data'],
+    rows: flows.map((f) => [
+        label(f.name),
+        fmtInt(f.start),
+        fmtInt(f.stayed),
+        fmtInt(f.toOtherCms),
+        f.name === NO_CMS ? 'n/a' : fmtInt(f.toNoCms),
+        fmtInt(f.gone)
+    ])
+};
+const moves: TableData = {
+    columns: [`From (${flowFrom})`, `To (${flowTo})`, 'Sites', 'Share of the "from" platform'],
+    rows: (flowData.moves as { from: string; to: string; sites: number; fromStart: number }[]).map((m) => [
+        label(m.from),
+        label(m.to),
+        fmtInt(m.sites),
+        fmtPct(pct(m.sites, m.fromStart))
+    ])
+};
+const matrix: TableData = {
+    caption: `Rows: platform in ${flowFrom}. Columns: platform in ${flowTo}.`,
+    columns: ['From', ...flowData.matrix.names.map(label), 'Other CMS', 'No longer in the data'],
+    rows: flowData.matrix.names.map((name: string, i: number) => [label(name), ...flowData.matrix.rows[i]!.map((v: number) => fmtInt(v))])
+};
+
+// ---- 5. Inside "no CMS" ---------------------------------------------------
+const ni = noCmsData.months.length - 1;
+const noCmsMonth = monthLabel(noCmsData.latest);
+const noCmsTotal = noCmsData.total[ni]!;
+const noCmsItems = noCmsData.items as { name: string; kind: string; sites: number[] }[];
+const noCmsChart: ChartConfig = {
+    type: 'bar',
+    labels: noCmsItems.map((item) => item.name),
+    modes: ['pct', 'count'],
+    horizontal: true,
+    height: 60 + noCmsItems.length * 26,
+    datasets: [
+        {
+            label: 'New sites without a CMS',
+            color: '#5d518d',
+            pct: noCmsItems.map((item) => round(pct(item.sites[ni], noCmsTotal))),
+            count: noCmsItems.map((item) => item.sites[ni]!)
+        }
+    ]
+};
+const noCmsTable: TableData = {
+    caption: `New sites without a CMS in ${noCmsMonth}: ${fmtInt(noCmsTotal)}`,
+    columns: ['Technology', 'Type', 'Sites', 'Share of new sites without a CMS'],
+    rows: [
+        ...noCmsItems.map((item) => [item.name, item.kind, fmtInt(item.sites[ni]), fmtPct(pct(item.sites[ni], noCmsTotal))]),
+        ['None of the tracked types', '', fmtInt(noCmsData.none[ni]), fmtPct(pct(noCmsData.none[ni], noCmsTotal))]
+    ]
+};
+const siteBuilderTable: TableData = {
+    caption: `Site builders on new sites without a CMS, ${noCmsMonth}`,
+    columns: ['Site builder', 'Sites', 'Share of new sites without a CMS'],
+    rows: (noCmsData.siteBuilders as { name: string; sites: number[] }[]).map((item) => [
+        item.name,
+        fmtInt(item.sites[ni]),
+        fmtPct(pct(item.sites[ni], noCmsTotal))
+    ])
+};
+
+// ---- 6. By site size ------------------------------------------------------
+const bucketLabels = rankData.buckets.map((b: number | null) => (b === null ? 'All sites' : `Top ${fmtInt(b)}`));
+const rankPlatforms = rankData.platforms as { name: string; sites: number[] }[];
+const rankChart: ChartConfig = {
+    type: 'bar',
+    labels: bucketLabels,
+    modes: ['pct', 'count'],
+    datasets: rankPlatforms.map((p) => ({
+        label: label(p.name),
+        color: colors[p.name] ?? '#719acc',
+        pct: p.sites.map((v, i) => round(pct(v, rankData.totals[i]))),
+        count: p.sites,
+        hidden: !['WordPress', 'Shopify', 'Wix', 'Squarespace', 'Drupal', NO_CMS].includes(p.name)
+    }))
+};
+const rankTables: TableData[] = [
+    {
+        caption: 'Share of the sites in each rank group',
+        columns: ['Platform', ...bucketLabels],
+        rows: rankPlatforms.map((p) => [label(p.name), ...p.sites.map((v, i) => fmtPct(pct(v, rankData.totals[i])))])
+    },
+    {
+        caption: 'Number of sites in each rank group',
+        columns: ['Platform', ...bucketLabels],
+        rows: [
+            ['All sites in the group', ...rankData.totals.map((v: number) => fmtInt(v))],
+            ...rankPlatforms.map((p) => [label(p.name), ...p.sites.map((v) => fmtInt(v))])
+        ]
+    }
+];
+
+// ---- 7. eCommerce ---------------------------------------------------------
+const shops = shopData.systems as { name: string; sites: number[]; newSites: Series }[];
+const shopColors = colorMap(shops.map((s) => s.name));
+const anyShop: Series = shopData.totals.map((t: number, i: number) => t - (shopData.notEcommerce[i] ?? 0));
+const anyShopNew: Series = (shopData.totalsNew as Series).map((t, i) => diff(t, at(shopData.notEcommerceNew as Series, i)));
+const shopRow = (name: string, sites: Series, newSites: Series) => {
+    const s = (i: number) => pct(at(sites, i), at(totals, i));
+    return [
+        name,
+        fmtInt(at(sites, li)),
+        fmtPct(s(li)),
+        fmtPoints(diff(s(li), s(yi))),
+        fmtPoints(diff(s(li), s(mi))),
+        fmtPct(pct(at(newSites, li), at(totalNew, li)))
+    ];
+};
+const shopRows = [
+    ...shops.map((s, i) => [`${i + 1}. ${s.name}`, ...shopRow(s.name, s.sites, s.newSites).slice(1)]),
+    shopRow('Any eCommerce', anyShop, anyShopNew)
+];
+const shopTable: TableData = {
+    columns: ['eCommerce system', 'Sites', 'Share', '1 year', '1 month', 'Share of new'],
+    rows: shopRows,
+    // Share of new sites: green when above the system's share of all sites, red when below.
+    tones: {
+        5: shopRows.map((row) => {
+            const share = parsePct(row[2]!);
+            const ofNew = parsePct(row[5]!);
+            if (Number.isNaN(share) || Number.isNaN(ofNew) || share === ofNew) return null;
+            return ofNew > share ? 'pos' : 'neg';
+        })
+    }
+};
+// Share of new sites (solid) against the share of all sites (dashed).
+const shopNewChart: ChartConfig = {
+    type: 'line',
+    labels: months,
+    modes: ['pct'],
+    bands: BANDS,
+    height: 460,
+    datasets: shops.slice(0, 8).flatMap((s, i) => [
+        {
+            label: `${s.name}, new sites`,
+            group: s.name,
+            color: shopColors[s.name]!,
+            pct: shares(s.newSites, totalNew),
+            hidden: i >= 4
+        },
+        {
+            label: `${s.name}, all sites`,
+            group: s.name,
+            color: shopColors[s.name]!,
+            dashed: true,
+            pct: shares(s.sites, totals),
+            hidden: i >= 4
+        }
+    ])
+};
+const shopNewTables = [
+    seriesTable(
+        months,
+        [{ label: 'New sites', values: totalNew }, ...shops.slice(0, 8).map((s) => ({ label: s.name, values: s.newSites }))],
+        (v) => fmtInt(v),
+        'Number of new sites'
+    ),
+    seriesTable(
+        months,
+        shops.slice(0, 8).map((s) => ({ label: s.name, values: shares(s.newSites, totalNew) })),
+        (v) => fmtPct(v),
+        'Share of new sites'
+    )
+];
+const shopTop = shops.slice(0, 8);
+const shopChart: ChartConfig = {
+    type: 'line',
+    labels: months,
+    modes: ['pct', 'count'],
+    bands: BANDS,
+    datasets: shopTop.map((s) => ({ label: s.name, color: shopColors[s.name]!, pct: shares(s.sites, totals), count: s.sites }))
+};
+const shopTables = [
+    seriesTable(
+        months,
+        shopTop.map((s) => ({ label: s.name, values: shares(s.sites, totals) })),
+        (v) => fmtPct(v),
+        'Share of all sites'
+    ),
+    seriesTable(
+        months,
+        shopTop.map((s) => ({ label: s.name, values: s.sites })),
+        (v) => fmtInt(v),
+        'Number of sites'
+    )
+];
+
+const sections = [
+    { slug: 'headline', text: 'Headline numbers' },
+    { slug: 'share-over-time', text: 'Share over time' },
+    { slug: 'new-sites', text: 'What new sites pick' },
+    { slug: 'where-sites-go', text: 'Where sites go' },
+    { slug: 'no-cms', text: 'Inside "no CMS"' },
+    { slug: 'site-size', text: 'By site size' },
+    { slug: 'ecommerce', text: 'eCommerce' },
+    { slug: 'method', text: 'Method and caveats' }
+];
+const queries = [
+    { file: '00_setup.sql', text: 'Tables' },
+    { file: '01_sites.sql', text: 'One row per site per crawl, with its platform' },
+    { file: '02_platforms.sql', text: 'Sites and new sites per platform and rank group' },
+    { file: '03_flows.sql', text: 'Stayed, switched and no longer in the data' },
+    { file: '04_no_cms.sql', text: 'Frameworks and site builders on new sites without a CMS' },
+    { file: '05_ecommerce.sql', text: 'eCommerce systems' },
+    { file: '06_wordpress.sql', text: 'WordPress page builders, block libraries and SEO plugins' }
+];
+---
+
+<ReportShell
+    title={title}
+    description={description}
+    path="/cms-market-share/"
+    crumbs={[{ text: 'CMS market share' }]}
+    meta={[
+        { label: 'Data month', value: latestLabel },
+        { label: 'Sites', value: fmtInt(at(totals, li)) },
+        { label: 'Source', value: 'HTTP Archive' }
+    ]}
+    sections={sections}
+>
+    <Fragment slot="intro">
+        <p>
+            This report shows which content management systems (CMSes) websites use. It is based on the monthly crawl of the <a href="https://httparchive.org/"
+                >HTTP Archive</a
+            >. The latest data is from {latestLabel} and covers {fmtInt(at(totals, li))} sites.
+        </p>
+        <p>
+            The report has no commentary. Commentary is in the <a href="/category/research/">market share analysis</a> posts on my blog. Numbers for WordPress page
+            builders, block libraries and SEO plugins are on the <a href="/cms-market-share/wordpress/">WordPress ecosystem</a> page.
+        </p>
+    </Fragment>
+
+    <section>
+        <div class="not-prose">
+            <h2 id="headline">Headline numbers for {latestLabel}</h2>
+        </div>
+        <dl class="cms-facts">
+            {
+                facts.map((fact) => (
+                    <div>
+                        <dt>{fact.label}</dt>
+                        <dd>
+                            <span class="cms-fact-value">{fact.value}</span>
+                            <span class="cms-fact-sub">{fact.sub}</span>
+                        </dd>
+                    </div>
+                ))
+            }
+        </dl>
+        <p>
+            The 20 largest platforms in {latestLabel}. Shares are a percentage of all {fmtInt(at(totals, li))} sites, with or without a CMS. Changes are in percentage
+            points, against {yi >= 0 ? monthLabel(months[yi]!) : 'a year earlier'} and {monthLabel(months[mi]!)}. A new site is a site that was not in the crawl
+            12 months earlier. The share of new sites is green when it is above the platform's share of all sites, and red when it is below.
+        </p>
+        <DataTable table={headline} hideOnMobile={[4]} />
+    </section>
+
+    <section>
+        <div class="not-prose">
+            <span>{monthLabel(months[0]!)} to {latestLabel}</span>
+            <h2 id="share-over-time">Share over time</h2>
+        </div>
+        <p>The ten largest platforms, and sites where no CMS was detected. Shares are a percentage of all sites in the crawl of that month.</p>
+        <ChartFigure
+            id="chart-share"
+            caption={`Share of all sites per platform, ${monthLabel(months[0]!)} to ${latestLabel}.`}
+            config={shareChart}
+            tables={shareTables}
+            note="Shaded years: the crawl grew a lot, so site counts jump."
+        />
+    </section>
+
+    <section>
+        <div class="not-prose">
+            <span>{monthLabel(months[0]!)} to {latestLabel}</span>
+            <h2 id="new-sites">What new sites pick</h2>
+        </div>
+        <p>
+            A new site is a site in a crawl that was not in the crawl exactly 12 months earlier. The solid line is a platform's share of new sites. The dashed
+            line is its share of all sites. "Other CMS" is every CMS except WordPress.
+        </p>
+        <ChartFigure
+            id="chart-new"
+            caption={`Share of new sites (solid) and share of all sites (dashed) per platform, ${monthLabel(months[0]!)} to ${latestLabel}.`}
+            config={newChart}
+            tables={newTables}
+            note="Shaded years: the crawl grew a lot, so most new sites there are sites that were added to the crawl. More platforms are in the legend."
+        />
+        <DataTable table={newLatest} hideOnMobile={[4]} />
+    </section>
+
+    <section>
+        <div class="not-prose">
+            <span>{flowFrom} to {flowTo}</span>
+            <h2 id="where-sites-go">Where sites go</h2>
+        </div>
+        <p>
+            This takes every site in the {flowFrom} crawl and looks it up in the {flowTo} crawl. Stayed: on the same platform in both crawls. Switched: in both crawls,
+            on a different platform, or from a CMS to no CMS. No longer in the data: not in the {flowTo} crawl.
+        </p>
+        <p>
+            "No longer in the data" does not mean the site is offline. A site drops out of the data when it has too few visitors for the Chrome UX Report, when
+            it moves to a new address (another domain, http to https, with or without <code>www</code>), when the crawl failed for it, or when it was taken
+            down. The data cannot tell these apart.
+        </p>
+        <ChartFigure
+            id="chart-flows"
+            caption={`Sites per platform in ${flowFrom}: the share that stayed, switched or was no longer in the data in ${flowTo}.`}
+            config={flowChart}
+            tables={[flowCounts]}
+        />
+        <DataTable table={flowTable} />
+        <h3>Switching between platforms</h3>
+        <p>
+            The 20 largest moves from one platform to another between the two crawls. The last column is the share of all sites the "from" platform had in {
+                flowFrom
+            }.
+        </p>
+        <DataTable table={moves} numericFrom={2} />
+        <details class="cms-details">
+            <summary>Show the six largest platforms as a grid</summary>
+            <DataTable table={matrix} compact />
+        </details>
+    </section>
+
+    <section>
+        <div class="not-prose">
+            <span>{noCmsMonth}</span>
+            <h2 id="no-cms">Inside "no CMS"</h2>
+        </div>
+        <p>
+            The frameworks, static site generators and site builders found most often on new sites without a CMS. A site can use more than one, so the shares
+            add up to more than 100%. The types are the categories the HTTP Archive uses.
+        </p>
+        <ChartFigure
+            id="chart-no-cms"
+            caption={`Technologies on new sites without a CMS, ${noCmsMonth}. Base: ${fmtInt(noCmsTotal)} sites.`}
+            config={noCmsChart}
+            tables={[noCmsTable]}
+        />
+        <h3>Site builders</h3>
+        <p>
+            Site builders are much less common on these sites than frameworks, so none of them reach the chart above. These are the ten largest in {noCmsMonth}.
+            Site builders that the HTTP Archive also lists as a CMS, such as Wix or Webflow, count as a CMS and are not in this list.
+        </p>
+        <DataTable table={siteBuilderTable} />
+    </section>
+
+    <section>
+        <div class="not-prose">
+            <span>{monthLabel(rankData.month)}</span>
+            <h2 id="site-size">By site size</h2>
+        </div>
+        <p>
+            The Chrome UX Report gives every site a popularity rank. This shows the platform shares for the 1,000, 10,000, 100,000 and 1,000,000 most popular
+            sites, and for all sites. A group can hold fewer sites than its name says, because the crawl does not reach every ranked site.
+        </p>
+        <ChartFigure
+            id="chart-rank"
+            caption={`Platform share by popularity rank group, ${monthLabel(rankData.month)}.`}
+            config={rankChart}
+            tables={rankTables}
+            note="More platforms are in the legend."
+        />
+    </section>
+
+    <section>
+        <div class="not-prose">
+            <span>{latestLabel}</span>
+            <h2 id="ecommerce">eCommerce</h2>
+        </div>
+        <p>
+            The 20 largest eCommerce systems in {latestLabel}. Some are CMSes themselves. Others, such as WooCommerce, run on top of a CMS. Shares are a
+            percentage of all
+            {fmtInt(at(totals, li))} sites, shops or not. "Cart Functionality" means a shop was detected, but not the system behind it. Each site counts for one system.
+        </p>
+        <p>
+            The last column is the share of new sites: the {fmtInt(at(totalNew, li))} sites that were not in the crawl 12 months earlier. It is green when it is above
+            the system's share of all sites, and red when it is below.
+        </p>
+        <DataTable table={shopTable} hideOnMobile={[4]} />
+        <ChartFigure
+            id="chart-ecommerce"
+            caption={`Share of all sites per eCommerce system, ${monthLabel(months[0]!)} to ${latestLabel}.`}
+            config={shopChart}
+            tables={shopTables}
+            note="Shaded years: the crawl grew a lot, so site counts jump."
+        />
+        <h3 id="ecommerce-new">eCommerce systems on new sites</h3>
+        <p>
+            The solid line is the share of new sites that use the system. The dashed line is its share of all sites. A site that was in the crawl 12 months
+            earlier and added a shop since does not count as new.
+        </p>
+        <ChartFigure
+            id="chart-ecommerce-new"
+            caption={`Share of new sites (solid) and share of all sites (dashed) per eCommerce system, ${monthLabel(months[0]!)} to ${latestLabel}.`}
+            config={shopNewChart}
+            tables={shopNewTables}
+            note="Shaded years: the crawl grew a lot, so most new sites then are sites added to the crawl."
+        />
+    </section>
+
+    <section>
+        <div class="not-prose">
+            <span>About the data</span>
+            <h2 id="method">Method and caveats</h2>
+        </div>
+        <h3>Source</h3>
+        <p>
+            The data comes from the <code>httparchive.crawl.pages</code> table of the <a href="https://httparchive.org/">HTTP Archive</a>. The HTTP Archive
+            crawls the sites in the <a href="https://developer.chrome.com/docs/crux/methodology">Chrome UX Report</a> once a month. Only sites with enough Chrome
+            visitors are in that list. Each crawl is dated the 1st of the month. This report uses the mobile crawl and the root page of each site.
+        </p>
+        <h3>Definitions</h3>
+        <ul class="cms-list">
+            <li>Site: one root page address, such as <code>https://example.com/</code>. A page that appears twice in a crawl counts once.</li>
+            <li>
+                CMS: a technology that the HTTP Archive puts in its CMS category. Detection uses <a href="https://github.com/HTTPArchive/wappalyzer">a fork</a> of
+                <a href="https://www.wappalyzer.com/">Wappalyzer</a>.
+            </li>
+            <li>No CMS detected: no technology in the CMS category was found. The site may still use a CMS that the crawl cannot see.</li>
+            <li>
+                Platform: each site counts for one platform. That is WordPress if WordPress was detected. If not, it is the detected CMS whose name sorts last.
+            </li>
+            <li>New site: a site in a crawl that was not in the crawl exactly 12 months earlier.</li>
+            <li>No longer in the data: a site in a crawl that is not in the crawl exactly 12 months later.</li>
+            <li>Switched: a site in both crawls, on a different platform.</li>
+        </ul>
+        <h3>Caveats</h3>
+        <ul class="cms-list">
+            <li>
+                A site that changes its address counts as one site that is no longer in the data plus one new site. This includes a move from http to https, and
+                adding or dropping <code>www</code>.
+            </li>
+            <li>
+                A site is also no longer in the data when it has too few visitors for the Chrome UX Report, or when the crawl failed for it. It can still be
+                online.
+            </li>
+            <li>
+                The crawl grew a lot in 2019 and in 2022. In those years, most new sites are sites that were added to the crawl. The charts mark both years.
+            </li>
+            <li>
+                Shopify, Magento, OpenCart, PrestaShop and Webflow were not in the CMS category in the October 2023 crawl. They were in the October 2024 crawl.
+                The same happened to Framer Sites between October 2024 and October 2025, and to Ghost between October 2020 and October 2021. This report counts
+                all seven as a CMS in every month.
+            </li>
+            <li>Technologies that changed name keep one name here. An example is Concrete5, now Concrete CMS.</li>
+            <li>Detection changes over time. A jump in one month can come from a change in detection and not from a change on the web.</li>
+            <li>The August 2024 crawl detected far fewer CMSes than the crawls before and after it. That month shows as a one-month dip for every platform.</li>
+        </ul>
+        <h3>Queries</h3>
+        <p>
+            All queries are published with this report. The first query builds a small table with one row per site per crawl. The other queries only read that
+            table.
+        </p>
+        <ul class="cms-list">
+            {
+                queries.map((query) => (
+                    <li>
+                        <a href={`${REPO_SQL_URL}/${query.file}`}>{query.file}</a>: {query.text}
+                    </li>
+                ))
+            }
+        </ul>
+        <p>
+            The data on this page was last refreshed on {platformData.generated}. Until November 2024 this report used a <a
+                href="https://gist.github.com/jdevalk/d4ae38001139f128dd65914cf03bd207">different set of queries</a
+            >. Those gave each site its CMS by name order alone and did not remove double pages, so old and new numbers can differ slightly.
+        </p>
+    </section>
+</ReportShell>

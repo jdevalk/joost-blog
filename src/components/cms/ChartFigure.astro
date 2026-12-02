@@ -1,0 +1,44 @@
+---
+import DataTable from './DataTable.astro';
+import type { ChartConfig, TableData } from '../../utils/cms-report';
+
+interface Props {
+    id: string;
+    /** What the chart shows, including the data month. */
+    caption: string;
+    config: ChartConfig;
+    /** The chart's numbers. One table per unit when the chart has a unit switch. */
+    tables: TableData[];
+    note?: string;
+}
+
+const { id, caption, config, tables, note } = Astro.props;
+const unitNames = { pct: 'Percent', count: 'Site counts' };
+---
+
+<figure class="cms-figure" data-cms-chart={id}>
+    <figcaption>{caption}</figcaption>
+    {
+        config.modes.length > 1 && (
+            <div class="cms-switch" role="group" aria-label="Unit">
+                {config.modes.map((mode, i) => (
+                    <button type="button" data-mode={mode} aria-pressed={i === 0 ? 'true' : 'false'}>
+                        {unitNames[mode]}
+                    </button>
+                ))}
+            </div>
+        )
+    }
+    <div class="cms-panel">
+        <div class="cms-canvas" style={`height: ${config.height ?? 420}px;`}>
+            <canvas id={id} role="img" aria-label={`${caption} The numbers are in the table below the chart.`}></canvas>
+        </div>
+        <div class="chart-legend" id={`${id}-legend`}></div>
+    </div>
+    <p class="cms-note">The value axis starts at zero. Click a name in the legend to hide or show it.{note && ` ${note}`}</p>
+    <script type="application/json" set:html={JSON.stringify(config)} />
+    <details class="cms-details">
+        <summary>Show the numbers as a table</summary>
+        {tables.map((table) => <DataTable table={table} compact={table.rows.length > 30} />)}
+    </details>
+</figure>

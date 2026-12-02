@@ -11,7 +11,7 @@ canonical: https://joost.blog/research/
 
 Data reports and studies on CMS market share and web technology adoption.
 
-- [CMS Market Share](/cms-market-share/) — monthly CMS market share data based on the HTTP Archive: WordPress, Shopify, Wix, Squarespace, and more, tracked over time.
+- [CMS market share](/cms-market-share/) — monthly CMS market share from the HTTP Archive: share of all sites and of new sites for WordPress, Shopify, Wix and more. Includes a [WordPress ecosystem](/cms-market-share/wordpress/) page.
 - [Can I safely use AVIF or WebP share images?](/use-avif-webp-share-images/) — platform-by-platform test results for AVIF and WebP support in og:image and twitter:image.
 `;
 
