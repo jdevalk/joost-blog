@@ -60,7 +60,7 @@ function build(kind: string, id: string, noun: string, from = months[0]!) {
     const table: TableData = {
         columns: [noun, 'Sites', 'Share of WordPress', 'Share of all', '1 year', '1 month', 'Share of new'],
         rows,
-        // Share of new WordPress sites: green when above the share of all WordPress sites, red when below.
+        // Share of new WordPress sites: up when above the share of all WordPress sites, down when below.
         tones: {
             6: rows.map((r) => {
                 const share = Number.parseFloat(r[2]!);
@@ -77,7 +77,7 @@ function build(kind: string, id: string, noun: string, from = months[0]!) {
         labels: months,
         modes: ['pct'],
         bands: BANDS,
-        height: 460,
+        height: 560,
         datasets: newTop.flatMap((item, i) => [
             {
                 label: `${item.name}, new sites`,
@@ -178,8 +178,8 @@ const sections = [
 
     <section>
         <div class="not-prose">
-            <span>{latestLabel}</span>
             <h2 id="page-builders">Page builders</h2>
+            <span>{latestLabel}</span>
         </div>
         <p>
             The ten page builders found most often on WordPress sites in {latestLabel}. A site can use more than one page builder and then counts for each.
@@ -187,10 +187,10 @@ const sections = [
         </p>
         <p>Detection of most page builders started after October 2019. The lines start in the first month a builder was found.</p>
         <p>
-            A new site is a WordPress site that was not in the crawl 12 months earlier. The share of new sites is green when it is above the share of all
-            WordPress sites, and red when it is below.
+            A new site is a WordPress site that was not in the crawl 12 months earlier. The arrow at a share of new sites points up when it is above the share
+            of all WordPress sites, and down when it is below.
         </p>
-        <DataTable table={builders.table} hideOnMobile={[3, 5]} />
+        <DataTable table={builders.table} hideOnMobile={[1, 3, 5]} layers={2} />
         <ChartFigure id={builders.id} caption={`Share of WordPress sites per page builder, ${range}.`} config={builders.chart} tables={builders.tables} />
         <h3 id="page-builders-new">Page builders on new WordPress sites</h3>
         <p>
@@ -208,8 +208,8 @@ const sections = [
 
     <section>
         <div class="not-prose">
-            <span>{latestLabel}</span>
             <h2 id="block-libraries">Block libraries</h2>
+            <span>{latestLabel}</span>
         </div>
         <p>
             Block libraries add blocks to the WordPress block editor. These are the block libraries found on WordPress sites in {latestLabel}. A site can use
@@ -219,8 +219,8 @@ const sections = [
             The chart starts in {monthLabel(BLOCKS_FROM)}. Of the libraries in the chart, only GoDaddy CoBlocks was detected before that month, from February
             2022. The lines start in the first month a library was found.
         </p>
-        <p>The last column is the share of new WordPress sites, with the same colours as above.</p>
-        <DataTable table={blocks.table} hideOnMobile={[3, 5]} />
+        <p>The last column is the share of new WordPress sites, with the same arrows as above.</p>
+        <DataTable table={blocks.table} hideOnMobile={[1, 3, 5]} layers={2} />
         <ChartFigure
             id={blocks.id}
             caption={`Share of WordPress sites per block library, ${monthLabel(BLOCKS_FROM)} to ${latestLabel}.`}
@@ -231,8 +231,8 @@ const sections = [
 
     <section>
         <div class="not-prose">
-            <span>{latestLabel}</span>
             <h2 id="seo-plugins">SEO plugins</h2>
+            <span>{latestLabel}</span>
         </div>
         <p>
             The SEO plugins found on WordPress sites in {latestLabel}. This report tracks Yoast SEO, RankMath SEO, All in One SEO, The SEO Framework and Slim
@@ -242,15 +242,15 @@ const sections = [
             Note: tracking of All in One SEO did not work until July 2024. This <a href="https://github.com/HTTPArchive/wappalyzer/pull/35">has been fixed</a> since.
             The numbers for All in One SEO before July 2024 are too low.
         </p>
-        <p>The last column is the share of new WordPress sites, with the same colours as above.</p>
-        <DataTable table={seo.table} hideOnMobile={[3, 5]} />
+        <p>The last column is the share of new WordPress sites, with the same arrows as above.</p>
+        <DataTable table={seo.table} hideOnMobile={[1, 3, 5]} layers={2} />
         <ChartFigure id={seo.id} caption={`Share of WordPress sites per SEO plugin, ${range}.`} config={seo.chart} tables={seo.tables} />
     </section>
 
     <section>
         <div class="not-prose">
-            <span>About the data</span>
             <h2 id="method">Method and caveats</h2>
+            <span>About the data</span>
         </div>
         <ul class="cms-list">
             <li>

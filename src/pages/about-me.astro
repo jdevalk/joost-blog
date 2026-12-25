@@ -52,9 +52,6 @@ const pageContext: SchemaPageContext = {
         <section class="sp-hero">
             <div class="sp-about-hero-grid">
                 <div>
-                    <div class="sp-code-kicker">
-                        <span>SECTION II</span><span class="rule"></span><span>ABOUT ME · WIJCHEN, NL</span>
-                    </div>
                     <h1 class="sp-display">
                         Hi! I'm <em>Joost</em> de Valk
                     </h1>
@@ -77,7 +74,6 @@ const pageContext: SchemaPageContext = {
 
         <section class="sp-about-story">
             <div class="sp-about-story-head">
-                <div class="kicker">§ 01 · Background</div>
                 <h2>My story.</h2>
             </div>
             <div class="sp-about-story-grid">
@@ -135,7 +131,6 @@ const pageContext: SchemaPageContext = {
 
         <section class="sp-about-story sp-about-story--alt">
             <div class="sp-about-story-head">
-                <div class="kicker">§ 02 · Open source</div>
                 <h2>WordPress, and beyond.</h2>
             </div>
             <div class="sp-about-story-grid">
@@ -201,7 +196,6 @@ const pageContext: SchemaPageContext = {
 
         <section class="sp-about-speaking">
             <div class="sp-about-story-head">
-                <div class="kicker">§ 03 · On stage</div>
                 <h2>Recent speaking engagements.</h2>
             </div>
             <div class="sp-about-speaking-grid">
@@ -209,7 +203,7 @@ const pageContext: SchemaPageContext = {
                     recentVideos.map((v, i) => {
                         const dur = formatDuration(v.data.duration);
                         const thumb = recentThumbs[i];
-                        const month = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' }).format(new Date(v.data.publishDate)).toUpperCase();
+                        const month = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date(v.data.publishDate));
                         return (
                             <a href={`/videos/${v.id}/`} class="sp-about-talk">
                                 <div class="sp-about-talk-thumb" style={thumb ? `--thm-bg: url('${thumb}')` : ''} data-has-thumb={thumb ? 'true' : undefined}>
@@ -260,7 +254,6 @@ const pageContext: SchemaPageContext = {
 
         <section class="sp-about-story sp-about-story--alt" id="publishing-principles">
             <div class="sp-about-story-head">
-                <div class="kicker">§ 04 · Principles</div>
                 <h2>How I write.</h2>
             </div>
             <article class="sp-about-prose sp-about-narrow" data-pagefind-body>
@@ -279,7 +272,6 @@ const pageContext: SchemaPageContext = {
 
         <section class="sp-about-story" id="ask">
             <div class="sp-about-story-head">
-                <div class="kicker">§ 05 · Ask me</div>
                 <h2>Ask, don't search.</h2>
             </div>
             <article class="sp-about-prose sp-about-narrow" data-pagefind-body>
@@ -296,7 +288,6 @@ const pageContext: SchemaPageContext = {
 
         <section class="sp-about-social">
             <div class="sp-about-social-head">
-                <div class="kicker">§ 06 · Connect</div>
                 <h3>Find me online.</h3>
             </div>
             <div class="sp-about-social-grid">
@@ -327,13 +318,12 @@ const pageContext: SchemaPageContext = {
         <section class="sp-about-build">
             <div class="sp-about-build-grid">
                 <div>
-                    <div class="kicker">§ 07 · Code</div>
                     <h2>What I build.</h2>
                     <p>From WordPress plugins to SaaS products, I'm always working on something. See all my current projects on my code page.</p>
                 </div>
                 <div class="sp-about-build-cta">
-                    <a href="/code/" class="primary">See my code &rarr;</a>
-                    <a href="/blog/" class="ghost">Read the blog &rarr;</a>
+                    <a href="/code/" class="gl-btn">See my code</a>
+                    <a href="/blog/" class="more">Read the blog</a>
                 </div>
             </div>
         </section>

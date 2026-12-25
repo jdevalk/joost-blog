@@ -1,0 +1,86 @@
+---
+// The Monte Pisano behind Lucca, seen from the hills north of the city. The outline is
+// worked out from real heights, and drawn about three times as tall as it is.
+import skyline from '../data/lucca-skyline.json';
+import SkyBackdrop from './SkyBackdrop.astro';
+
+const TOP = 4.2;
+const PER_DEGREE = 62;
+const HEIGHT = 440;
+const last = skyline.far.length - 1;
+const outline = (heights: number[]) => `M${heights.map((h, i) => `${i} ${((TOP - h) * PER_DEGREE).toFixed(1)}`).join('L')}V${HEIGHT}H0Z`;
+---
+
+<div class="gl-sky lucca">
+    <SkyBackdrop horizon={620} />
+    <svg class="gl-hills" viewBox={`0 0 ${last} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+        <path class="far" d={outline(skyline.far)}></path>
+        <path class="middle" d={outline(skyline.middle)}></path>
+        <path class="near" d={outline(skyline.near)}></path>
+    </svg>
+    <div class="top">
+        <slot />
+    </div>
+    <a class="gl-cue" href="#newest">
+        Read on
+        <svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1V20M1 13L8 20L15 13"></path></svg>
+    </a>
+</div>
+
+<script is:inline>
+    // Puts the sun, or the moon at night, where it belongs at the reader's time. The view faces
+    // south, so they come up on the left, stand highest in the middle and go down on the right.
+    // The arc is squeezed to stay in the picture, and it dips where text is in the way.
+    (function () {
+        var view = document.querySelector('.lucca');
+        var LEFT = 0.1;
+        var SOUTH = 0.59;
+        var RIGHT = 0.87;
+        // Hours of rising, highest point and setting.
+        var SUN = [6, 13.25, 21];
+        var MOON = [21, 25.5, 30];
+        // For a sky that was picked by hand and does not fit the clock.
+        var TYPICAL = { morning: 8, midday: 13.25, evening: 19.5, night: 25 };
+
+        function textBoxes() {
+            return Array.prototype.flatMap.call(view.querySelectorAll('.top h1, .top p'), function (el) {
+                var range = document.createRange();
+                range.selectNodeContents(el);
+                return Array.from(range.getClientRects());
+            });
+        }
+        function place() {
+            var time = document.documentElement.dataset.time;
+            var now = new Date();
+            var hour = now.getHours() + now.getMinutes() / 60;
+            var night = time === 'night';
+            // The evening sky is also the dark theme's daytime sky, so there the clock still counts.
+            var fits = time === window.sky.hour() || time === window.sky.auto();
+            if (!fits || night !== (window.sky.hour() === 'night')) hour = TYPICAL[time];
+            var path = night ? MOON : SUN;
+            if (night && hour < 12) hour += 24;
+            hour = Math.max(path[0], Math.min(path[2], hour));
+            var rising = hour < path[1];
+            var part = rising ? (hour - path[0]) / (path[1] - path[0]) : (path[2] - hour) / (path[2] - path[1]);
+            var edge = rising ? LEFT : RIGHT;
+
+            var box = view.getBoundingClientRect();
+            var radius = view.querySelector('[data-disc]').offsetWidth / 2;
+            var x = (edge + (SOUTH - edge) * part) * box.width;
+            // On a phone the mountains fill the left side, so it comes up higher there.
+            var hills = view.querySelector('.gl-hills').clientHeight;
+            var low = box.height - hills * (!rising ? 0.53 : box.width > 820 ? 0.49 : 0.69);
+            var y = low - (low - radius - 110) * Math.sin((part * Math.PI) / 2);
+            var gap = radius + 14;
+            textBoxes().forEach(function (text) {
+                if (x + gap > text.left - box.left && x - gap < text.right - box.left) y = Math.max(y, text.bottom - box.top + gap);
+            });
+            view.style.setProperty('--x', x.toFixed(1) + 'px');
+            view.style.setProperty('--y', y.toFixed(1) + 'px');
+        }
+        place();
+        document.addEventListener('sky:painted', place);
+        window.addEventListener('resize', place);
+        if (document.fonts) document.fonts.ready.then(place);
+    })();
+</script>

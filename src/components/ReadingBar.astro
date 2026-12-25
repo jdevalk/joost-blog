@@ -1,0 +1,47 @@
+---
+// The bar that sticks to the top while you scroll. Its sun crosses the sky as
+// you read, and the site title rises once the sun has made room for it.
+import siteConfig from '../data/site-config';
+---
+
+<div class="gl-bar">
+    <div class="gl-sun"><i></i><i></i><i></i><i></i></div>
+    <a class="gl-bar-logo" href="/">{siteConfig.title}</a>
+</div>
+
+<script>
+    const bar = document.querySelector<HTMLElement>('.gl-bar');
+    const content = document.querySelector<HTMLElement>('.sp-article .sp-prose') ?? document.querySelector<HTMLElement>('main');
+    if (bar && content) {
+        const sun = bar.querySelector<HTMLElement>('.gl-sun')!;
+        const halo = sun.querySelector<HTMLElement>('i')!;
+        const logo = bar.querySelector<HTMLElement>('.gl-bar-logo')!;
+        const header = document.querySelector<HTMLElement>('.gl-head');
+        // Pages with a big sun of their own show the bar once that has scrolled away.
+        const hero = document.querySelector<HTMLElement>('.sp-root :is(.sp-hero, .gl-sky)');
+        const passed = (el: HTMLElement | null, line = 0) => !el || el.getBoundingClientRect().bottom <= line;
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            const end = content.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+            const progress = end > 0 ? Math.min(1, Math.max(0, window.scrollY / end)) : 1;
+            bar.style.setProperty('--p', progress.toFixed(4));
+            bar.classList.toggle('is-in', passed(hero, bar.offsetHeight));
+            const clear = sun.offsetLeft - halo.offsetWidth / 2 > logo.offsetLeft + logo.offsetWidth + 16;
+            logo.classList.toggle('is-up', clear && passed(header));
+        };
+        window.addEventListener(
+            'scroll',
+            () => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(update);
+            },
+            { passive: true }
+        );
+        window.addEventListener('resize', update);
+        // Filters and late images change the length of the page.
+        new ResizeObserver(update).observe(content);
+        update();
+    }
+</script>

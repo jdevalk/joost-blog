@@ -56,21 +56,16 @@ const plugins = files
                     <span class="sep">/</span>
                     <span aria-current="page">Plugin Stats</span>
                 </nav>
-                <div class="sp-post-category" style="display:flex;align-items:center;gap:12px;">
-                    Plugin Data
-                    <span style="background:#dc2626;color:#fff;font-size:10px;letter-spacing:0.15em;padding:3px 9px;border-radius:3px;vertical-align:middle;"
-                        >CONFIDENTIAL</span
-                    >
-                </div>
                 <h1 class="sp-post-title">Plugin Stats</h1>
                 <div class="sp-post-meta-row">
+                    <span>Confidential</span>
                     <span>Source · <strong>WordPress.org</strong></span>
                     <span>Tracks · <strong>active installs &amp; downloads</strong></span>
                 </div>
             </div>
         </section>
 
-        <main class="w-full px-4 py-10 sm:px-8">
+        <main class="gl-tool">
             <div class="mb-6 flex items-end justify-between gap-4">
                 <div>
                     <label for="plugin-select" class="mb-2 block text-sm font-medium">Select a plugin:</label>
@@ -243,9 +238,9 @@ const plugins = files
         const maxInstalls = Math.max(...installs);
         const maxDownloads = Math.max(...downloads.filter((d) => d > 0));
 
-        const isDark = document.documentElement.classList.contains('dark');
-        const textColor = isDark ? '#94a3b8' : '#64748b';
-        const gridColor = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(100,116,139,0.15)';
+        const css = getComputedStyle(document.documentElement);
+        const textColor = css.getPropertyValue('--ink-soft').trim();
+        const gridColor = css.getPropertyValue('--parchment-3').trim();
 
         // Draw grid
         ctx.strokeStyle = gridColor;

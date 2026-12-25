@@ -15,7 +15,7 @@ function fmtDate(date: Date): string {
 }
 ---
 
-<BaseLayout title="Drafts" description="Listing of draft posts." noindex={true}>
+<BaseLayout title="Drafts" description="Listing of draft posts." noindex={true} readingBar={false}>
     <main class="drafts-main">
         <div class="drafts-inner">
             <h1>
@@ -61,7 +61,7 @@ function fmtDate(date: Date): string {
 
 <style>
     .drafts-main {
-        padding: 64px 64px 80px;
+        padding: 64px var(--gut) 80px;
     }
     .drafts-inner {
         max-width: 1100px;
@@ -90,7 +90,7 @@ function fmtDate(date: Date): string {
     .drafts-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 14px;
+        font-size: 16px;
     }
     .drafts-table th,
     .drafts-table td {
@@ -101,15 +101,13 @@ function fmtDate(date: Date): string {
     }
     .drafts-table th {
         font-family: var(--font-mono);
-        font-size: 10px;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
+        font-size: 15px;
         color: var(--ink-soft);
         border-bottom: 1px solid var(--ink);
     }
     .drafts-table code {
         font-family: var(--font-mono);
-        font-size: 12px;
+        font-size: 15px;
     }
     .drafts-table a {
         color: var(--ink);

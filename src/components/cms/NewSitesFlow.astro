@@ -1,0 +1,178 @@
+---
+// All sites on the left, new sites on the right, both scaled to 100%. Every
+// layer is as thick as its share, so a growing or shrinking platform shows as a
+// layer that widens or narrows across the page.
+interface Layer {
+    name: string;
+    all: number;
+    fresh: number;
+}
+
+interface Props {
+    layers: Layer[];
+    allSites: string;
+    newSites: string;
+}
+
+const { layers, allSites, newSites } = Astro.props;
+// The same colours as the landscape at the top: the sky is every site without a CMS.
+const PAINT = [
+    ['var(--hero-bg)', 'var(--hero-fg)'],
+    ['var(--ridge)', 'var(--cream)'],
+    ['#ec8648', '#1f0615'],
+    ['#f9ca65', '#1f0615']
+];
+let left = 0;
+let right = 0;
+const drawn = layers.map((layer, i) => {
+    const top = [left, right] as const;
+    left += layer.all;
+    right += layer.fresh;
+    return {
+        ...layer,
+        top,
+        fill: PAINT[i % PAINT.length]![0],
+        text: PAINT[i % PAINT.length]![1],
+        // Each layer runs to the bottom, so no gaps show between them.
+        d: `M0 ${top[0].toFixed(2)}H34C50 ${top[0].toFixed(2)} 50 ${top[1].toFixed(2)} 66 ${top[1].toFixed(2)}H100V101H0Z`
+    };
+});
+const pct = (v: number) => `${v.toFixed(1)}%`;
+---
+
+<section class="cms-flow" aria-labelledby="new-against-all">
+    <div class="cms-flow-head">
+        <h2 id="new-against-all">All sites against <em>new sites</em></h2>
+        <p>
+            On the left, all {allSites} sites. On the right, the {newSites} sites that were not in the crawl 12 months earlier. The thickness of a layer is its share.
+        </p>
+    </div>
+    <div class="cms-flow-ends" aria-hidden="true"><span>All sites</span><span>New sites</span></div>
+    <div class="cms-flow-plot">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {drawn.map((l) => <path d={l.d} style={`fill:${l.fill}`} />)}
+        </svg>
+        <ul>
+            {
+                drawn.map((l) => (
+                    <li style={`--f:${l.text};--a:${l.top[0].toFixed(2)}%;--ah:${l.all.toFixed(2)}%;--b:${l.top[1].toFixed(2)}%;--bh:${l.fresh.toFixed(2)}%`}>
+                        <span class:list={['from', { slim: l.all < 20 }]}>
+                            {l.name} <b>{pct(l.all)}</b>
+                            <span class="sr-only"> of all sites, </span>
+                        </span>
+                        <span class:list={['to', { slim: l.fresh < 20 }]}>
+                            <b>{pct(l.fresh)}</b>
+                            <span class="sr-only"> of new sites</span>
+                        </span>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</section>
+
+<style>
+    .cms-flow {
+        padding-top: 88px;
+    }
+    .cms-flow-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 20px 72px;
+        align-items: end;
+        padding: 0 var(--edge) 40px;
+    }
+    h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(40px, 5.6vw, 88px);
+        line-height: 1;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+    }
+    h2 em {
+        color: var(--dusk);
+    }
+    .cms-flow-head p {
+        max-width: 30em;
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.5;
+    }
+    .cms-flow-ends {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 var(--edge) 12px;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(20px, 2vw, 30px);
+    }
+    .cms-flow-plot {
+        position: relative;
+        height: clamp(560px, 56vw, 860px);
+        overflow: hidden;
+    }
+    svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    path {
+        transition: fill 0.9s;
+    }
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    li > span {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        color: var(--f);
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(20px, 2.2vw, 34px);
+        line-height: 1.05;
+        transition: color 0.5s;
+    }
+    .from {
+        left: var(--edge);
+        top: var(--a);
+        height: var(--ah);
+    }
+    .to {
+        right: var(--edge);
+        top: var(--b);
+        height: var(--bh);
+        text-align: right;
+    }
+    li b {
+        font-size: clamp(46px, 8.6vw, 140px);
+        line-height: 0.95;
+        letter-spacing: -0.02em;
+        font-feature-settings: 'lnum';
+    }
+    li > .slim {
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 0.5em;
+        font-size: clamp(17px, 1.9vw, 30px);
+        white-space: nowrap;
+    }
+    li > .slim b {
+        font-size: 1em;
+        letter-spacing: 0;
+    }
+    @media (max-width: 820px) {
+        .cms-flow {
+            padding-top: 64px;
+        }
+        .cms-flow-head {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>

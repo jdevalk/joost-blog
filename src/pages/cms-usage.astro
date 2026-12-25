@@ -106,7 +106,7 @@ const clientData = JSON.stringify({
     description="Monthly usage statistics for 343 content management systems, tracking millions of websites worldwide."
     noindex={true}
 >
-    <main class="grow px-4 py-12 sm:px-8 sm:py-16" data-pagefind-body>
+    <main class="gl-tool grow" data-pagefind-body>
         <div class="mx-auto max-w-6xl">
             <header class="mx-auto mb-12 max-w-3xl">
                 <h1 class="text-4xl font-bold text-slate-900 sm:text-5xl dark:text-slate-100">CMS Usage Statistics</h1>
@@ -122,22 +122,22 @@ const clientData = JSON.stringify({
 
             <!-- Key stats cards -->
             <div class="mb-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div class="rounded-xl border border-slate-200 bg-white p-6 dark:border-[#2a2623] dark:bg-[#1e1b19]/50">
+                <div class="dark:border-tertiary dark:bg-surface rounded-xl border border-slate-200 bg-white p-6">
                     <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Sites in Dataset</p>
                     <p class="mt-1 text-3xl font-bold text-slate-900 dark:text-slate-100">{(totalSitesInDataset / 1_000_000).toFixed(1)}M</p>
                     <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">domains tracked</p>
                 </div>
-                <div class="rounded-xl border border-slate-200 bg-white p-6 dark:border-[#2a2623] dark:bg-[#1e1b19]/50">
+                <div class="dark:border-tertiary dark:bg-surface rounded-xl border border-slate-200 bg-white p-6">
                     <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Sites with Detected CMS</p>
                     <p class="mt-1 text-3xl font-bold text-slate-900 dark:text-slate-100">{(latestTotal / 1_000_000).toFixed(1)}M</p>
                     <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{((latestTotal / totalSitesInDataset) * 100).toFixed(1)}% of all sites</p>
                 </div>
-                <div class="rounded-xl border border-slate-200 bg-white p-6 dark:border-[#2a2623] dark:bg-[#1e1b19]/50">
+                <div class="dark:border-tertiary dark:bg-surface rounded-xl border border-slate-200 bg-white p-6">
                     <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Market Leader</p>
                     <p class="text-primary dark:text-accent mt-1 text-3xl font-bold">WordPress</p>
                     <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{(wpShare * 100).toFixed(1)}% of all sites</p>
                 </div>
-                <div class="rounded-xl border border-slate-200 bg-white p-6 dark:border-[#2a2623] dark:bg-[#1e1b19]/50">
+                <div class="dark:border-tertiary dark:bg-surface rounded-xl border border-slate-200 bg-white p-6">
                     <p class="text-sm font-medium text-slate-500 dark:text-slate-400">CMSes Tracked</p>
                     <p class="mt-1 text-3xl font-bold text-slate-900 dark:text-slate-100">{processed.length}</p>
                     <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">from {allMonths[0]} to {latestMonth}</p>
@@ -147,7 +147,7 @@ const clientData = JSON.stringify({
             <!-- Top 10 chart -->
             <section class="mb-12">
                 <h2 class="mb-6 text-2xl font-bold text-slate-900 dark:text-slate-100">Top 10 CMS Market Share Over Time</h2>
-                <div class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-[#2a2623] dark:bg-[#1e1b19]/50">
+                <div class="dark:border-tertiary dark:bg-surface rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
                     <canvas id="trendChart" class="w-full" style="height: 400px;"></canvas>
                     <div id="chartLegend" class="mt-4 flex flex-wrap gap-3 text-sm"></div>
                 </div>
@@ -162,7 +162,7 @@ const clientData = JSON.stringify({
                             type="text"
                             id="cmsSearch"
                             placeholder="Search CMSes..."
-                            class="focus:ring-primary dark:focus:ring-accent w-full rounded-lg border border-slate-200 bg-white px-4 py-2 pl-10 text-slate-900 placeholder-slate-400 focus:ring-2 focus:outline-none sm:w-64 dark:border-[#2a2623] dark:bg-[#1e1b19] dark:text-slate-100"
+                            class="focus:ring-primary dark:focus:ring-accent dark:border-tertiary dark:bg-surface w-full rounded-lg border border-slate-200 bg-white px-4 py-2 pl-10 text-slate-900 placeholder-slate-400 focus:ring-2 focus:outline-none sm:w-64 dark:text-slate-100"
                         />
                         <svg class="absolute top-2.5 left-3 h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -170,21 +170,17 @@ const clientData = JSON.stringify({
                     </div>
                 </div>
 
-                <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-[#2a2623]">
+                <div class="dark:border-tertiary overflow-hidden rounded-xl border border-slate-200">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left">
-                            <thead class="bg-slate-50 dark:bg-[#2a2623]/50">
+                            <thead class="dark:bg-tertiary bg-slate-50">
                                 <tr>
-                                    <th class="w-12 px-4 py-3 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">#</th>
-                                    <th class="px-4 py-3 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">CMS</th>
-                                    <th class="px-4 py-3 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">Sites</th
-                                    >
-                                    <th class="px-4 py-3 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">Share</th
-                                    >
-                                    <th class="px-4 py-3 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">YoY</th>
-                                    <th class="w-24 px-4 py-3 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400"
-                                        >Trend</th
-                                    >
+                                    <th class="w-12 px-4 py-3 text-sm font-semibold text-slate-500 dark:text-slate-400">#</th>
+                                    <th class="px-4 py-3 text-sm font-semibold text-slate-500 dark:text-slate-400">CMS</th>
+                                    <th class="px-4 py-3 text-right text-sm font-semibold text-slate-500 dark:text-slate-400">Sites</th>
+                                    <th class="px-4 py-3 text-right text-sm font-semibold text-slate-500 dark:text-slate-400">Share</th>
+                                    <th class="px-4 py-3 text-right text-sm font-semibold text-slate-500 dark:text-slate-400">YoY</th>
+                                    <th class="w-24 px-4 py-3 text-right text-sm font-semibold text-slate-500 dark:text-slate-400">Trend</th>
                                 </tr>
                             </thead>
                             <tbody id="cmsTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/50">
@@ -208,9 +204,9 @@ const clientData = JSON.stringify({
                                                     item.changePct === null
                                                         ? 'text-slate-400'
                                                         : item.changePct > 0
-                                                          ? 'text-emerald-600 dark:text-emerald-400'
+                                                          ? 'text-emerald-800 dark:text-emerald-400'
                                                           : item.changePct < 0
-                                                            ? 'text-red-500 dark:text-red-400'
+                                                            ? 'text-red-700 dark:text-red-400'
                                                             : 'text-slate-400'
                                                 }`}
                                             >
@@ -305,15 +301,15 @@ const clientData = JSON.stringify({
             }
             globalMax = Math.ceil(globalMax * 1.1);
 
-            const isDark = document.documentElement.classList.contains('dark');
-            const textColor = isDark ? '#94a3b8' : '#64748b';
-            const gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(100,116,139,0.08)';
+            const css = getComputedStyle(document.documentElement);
+            const textColor = css.getPropertyValue('--ink-soft').trim();
+            const gridColor = css.getPropertyValue('--parchment-3').trim();
 
             // Grid lines
             ctx.strokeStyle = gridColor;
             ctx.lineWidth = 1;
             const yTicks = 5;
-            ctx.font = '11px system-ui, sans-serif';
+            ctx.font = '13px system-ui, sans-serif';
             ctx.fillStyle = textColor;
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
@@ -381,6 +377,6 @@ const clientData = JSON.stringify({
 
         // Redraw on theme change
         const observer = new MutationObserver(() => drawChart());
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-time'] });
     </script>
 </BaseLayout>

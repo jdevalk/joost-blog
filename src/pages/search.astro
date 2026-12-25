@@ -3,9 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Search from 'astro-pagefind/components/Search';
 ---
 
-<BaseLayout title="Search" description="Search all blog posts, videos, and pages on Joost.blog — covering SEO, WordPress, open source, AI, and the open web.">
-    <main class="mx-auto max-w-4xl grow px-4 py-8 sm:py-12">
-        <h1 class="mb-8 text-3xl font-bold dark:text-slate-100">Search</h1>
+<BaseLayout
+    readingBar={false}
+    title="Search"
+    description="Search all blog posts, videos, and pages on Joost.blog — covering SEO, WordPress, open source, AI, and the open web."
+>
+    <main class="gl-tool gl-search grow">
+        <h1>Search</h1>
         <div data-pagefind-ignore="all">
             <Search
                 id="search"
@@ -19,24 +23,16 @@ import Search from 'astro-pagefind/components/Search';
 <style is:global>
     :root {
         --pagefind-ui-scale: 1;
-        --pagefind-ui-primary: #4a6480;
-        --pagefind-ui-text: #1f2530;
-        --pagefind-ui-background: #e4e2dc;
-        --pagefind-ui-border: #d2d0c8;
-        --pagefind-ui-tag: #dcdad3;
+        --pagefind-ui-primary: var(--dusk);
+        --pagefind-ui-text: var(--ink);
+        --pagefind-ui-background: var(--parchment-2);
+        --pagefind-ui-border: var(--parchment-3);
+        --pagefind-ui-tag: var(--parchment-3);
         --pagefind-ui-border-width: 1px;
-        --pagefind-ui-border-radius: 8px;
-        --pagefind-ui-image-border-radius: 8px;
+        --pagefind-ui-border-radius: 0;
+        --pagefind-ui-image-border-radius: 0;
         --pagefind-ui-image-box-ratio: 3 / 2;
-        --pagefind-ui-font: inherit;
-    }
-
-    .dark {
-        --pagefind-ui-primary: #e08a5a;
-        --pagefind-ui-text: #e4e2dc;
-        --pagefind-ui-background: #1f2530;
-        --pagefind-ui-border: #2c3447;
-        --pagefind-ui-tag: #2c3447;
+        --pagefind-ui-font: var(--font-text);
     }
 </style>
 
