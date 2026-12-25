@@ -18,12 +18,12 @@ Built with [Astro](https://astro.build/) and deployed on [Cloudflare Pages](http
 
 ## Development
 
-| Command             | Action                                       |
-| :------------------ | :------------------------------------------- |
-| `npm install`       | Install dependencies                         |
-| `npm run dev`       | Start local dev server at `localhost:4321`    |
-| `npm run build`     | Build production site to `./dist/`           |
-| `npm run preview`   | Preview build locally before deploying       |
+| Command           | Action                                     |
+| :---------------- | :----------------------------------------- |
+| `npm install`     | Install dependencies                       |
+| `npm run dev`     | Start local dev server at `localhost:4321` |
+| `npm run build`   | Build production site to `./dist/`         |
+| `npm run preview` | Preview build locally before deploying     |
 
 ## CMS market share report
 
@@ -50,17 +50,24 @@ A normal monthly run scans about 10 GB (the dry run reports about 35 GB, because
 
 ### Options
 
-| Command                                    | Action                                                       |
-| :----------------------------------------- | :----------------------------------------------------------- |
-| `pnpm cms:refresh --dry-run`               | Print what each query would scan. Changes nothing.           |
-| `pnpm cms:refresh --month 2026-10`         | Load one crawl again.                                        |
-| `pnpm cms:refresh --from 2018-10`          | Backfill every crawl from that month on.                     |
-| `pnpm cms:refresh --skip-sites --from ...` | Rebuild the aggregates without reading the HTTP Archive.     |
-| `pnpm cms:refresh --export-only`           | Only rewrite the JSON files.                                 |
-| `pnpm cms:refresh --only 06 --skip-sites --from ...` | Run one query file, chosen by the start of its name. |
-| `pnpm cms:refresh --force`                 | Load the latest crawl even when it looks unfinished.         |
+| Command                                              | Action                                                                   |
+| :--------------------------------------------------- | :----------------------------------------------------------------------- |
+| `pnpm cms:refresh --dry-run`                         | Print what each query would scan. Changes nothing.                       |
+| `pnpm cms:refresh --month 2026-10`                   | Load one crawl again.                                                    |
+| `pnpm cms:refresh --from 2018-10`                    | Backfill every crawl from that month on.                                 |
+| `pnpm cms:refresh --skip-sites --from ...`           | Rebuild the aggregates without reading the HTTP Archive.                 |
+| `pnpm cms:refresh --export-only`                     | Only rewrite the JSON files.                                             |
+| `pnpm cms:refresh --only 06 --skip-sites --from ...` | Run one query file, chosen by the start of its name.                     |
+| `pnpm cms:refresh --force`                           | Load the latest crawl even when it looks unfinished.                     |
+| `pnpm cms:refresh --if-new`                          | For a scheduled run: do nothing unless a new, finished crawl is waiting. |
 
 The script stops when a single query would scan more than 200 GB. Pass `--allow-large` to run it anyway.
+
+### Scheduled run
+
+`scripts/cms-market-share/scheduled.sh` is made to run every day from `launchd` or cron. It runs `pnpm cms:refresh --if-new`, which does nothing until the latest crawl is not loaded yet and its row count has not changed for 20 hours. Then it loads the crawl, builds the site as a check, and opens a pull request with the new JSON files. It never pushes to `main`.
+
+It needs `gh`, logged in, and a service account key with the BigQuery Job User role on the project and BigQuery Data Editor on the dataset. The key goes in `~/.config/cms-market-share/key.json`; set `CMS_BQ_KEY` for another path. Without a key the script does nothing.
 
 ### Requirements
 

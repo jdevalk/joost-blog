@@ -8,10 +8,12 @@
 //   node scripts/cms-market-share/refresh.mjs --export-only   only rewrite the JSON files
 //   node scripts/cms-market-share/refresh.mjs --skip-sites    rebuild aggregates from the per-site table
 //   node scripts/cms-market-share/refresh.mjs --only 06       run one query file (by the start of its name)
+//   node scripts/cms-market-share/refresh.mjs --if-new        for a scheduled run: do nothing unless a new, finished crawl is waiting
 //
 // Every step deletes the rows for its month and inserts them again, so running
 // it twice for the same month gives the same result.
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DATASET, dryRun, gb, query } from './bq.mjs';
@@ -39,7 +41,10 @@ function addMonths(date, n) {
 
 function statements(file) {
     let sql = readFileSync(join(SQL_DIR, file), 'utf8');
-    if (DATASET !== 'cms_market_share') sql = sql.replaceAll('SCHEMA IF NOT EXISTS cms_market_share', `SCHEMA IF NOT EXISTS ${DATASET}`).replaceAll('ALTER SCHEMA cms_market_share', `ALTER SCHEMA ${DATASET}`);
+    if (DATASET !== 'cms_market_share')
+        sql = sql
+            .replaceAll('SCHEMA IF NOT EXISTS cms_market_share', `SCHEMA IF NOT EXISTS ${DATASET}`)
+            .replaceAll('ALTER SCHEMA cms_market_share', `ALTER SCHEMA ${DATASET}`);
     return sql
         .split(/;\s*(?:\n|$)/)
         .map((s) => s.trim())
@@ -90,6 +95,24 @@ async function loadedMonths() {
     return rows.map((r) => `${r.partition_id.slice(0, 4)}-${r.partition_id.slice(4, 6)}-${r.partition_id.slice(6, 8)}`);
 }
 
+// A scheduled run remembers the size of the latest crawl here, to see when it stops growing.
+const STATE_FILE = join(homedir(), '.cache', 'cms-market-share', 'latest-crawl.json');
+const STABLE_MS = 20 * 60 * 60 * 1000;
+
+/** True when the latest crawl has had the same number of rows for at least 20 hours. */
+function crawlIsStable(latest) {
+    let seen = null;
+    try {
+        seen = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
+    } catch {
+        // First run, or an unreadable file: start counting from now.
+    }
+    if (seen && seen.date === latest.date && seen.rows === latest.rows) return Date.now() - seen.since >= STABLE_MS;
+    mkdirSync(dirname(STATE_FILE), { recursive: true });
+    writeFileSync(STATE_FILE, `${JSON.stringify({ date: latest.date, rows: latest.rows, since: Date.now() })}\n`);
+    return false;
+}
+
 async function main() {
     if (flag('export-only')) {
         await exportJson(ROOT);
@@ -111,8 +134,31 @@ async function main() {
     } else {
         // The HTTP Archive fills a crawl over several weeks. Do not load a crawl that is still much smaller than the one before it.
         const before = available[available.length - 2];
+        if (flag('if-new')) {
+            if ((await loadedMonths()).includes(latest.date)) {
+                // Loaded, but an earlier run may have stopped before the JSON files were kept.
+                const exported = JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'cms-market-share', 'platforms.json'), 'utf8')).latest;
+                if (exported === latest.date.slice(0, 7)) {
+                    console.log(`Nothing to do: the ${latest.date} crawl is already loaded.`);
+                } else {
+                    console.log(`The ${latest.date} crawl is loaded, but the JSON files are from ${exported}. Writing them again.`);
+                    await exportJson(ROOT);
+                }
+                return;
+            }
+            if (latest.rows < before.rows * 0.8) {
+                console.log(`Not yet: the ${latest.date} crawl has ${latest.rows} rows, the one before has ${before.rows}.`);
+                return;
+            }
+            if (!crawlIsStable(latest)) {
+                console.log(`Not yet: the ${latest.date} crawl has ${latest.rows} rows. Waiting until that number has not changed for 20 hours.`);
+                return;
+            }
+        }
         if (latest.rows < before.rows * 0.8 && !flag('force')) {
-            throw new Error(`The ${latest.date} crawl has ${latest.rows} rows, the one before has ${before.rows}. It looks unfinished. Pass --force to load it anyway.`);
+            throw new Error(
+                `The ${latest.date} crawl has ${latest.rows} rows, the one before has ${before.rows}. It looks unfinished. Pass --force to load it anyway.`
+            );
         }
         months = [latest.date];
     }
