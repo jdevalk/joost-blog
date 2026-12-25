@@ -8,24 +8,24 @@
 # BigQuery access. The key path defaults to ~/.config/cms-market-share/key.json;
 # set CMS_BQ_KEY to change it.
 #
-# Slack: put an incoming webhook URL in ~/.config/cms-market-share/slack-url (or set
-# CMS_SLACK_URL_FILE). The script then posts when it opens a pull request and when
-# it fails. It stays quiet on days with nothing to do. Without the file it posts nothing.
+# Email: put your address in ~/.config/cms-market-share/notify-email (or set
+# CMS_NOTIFY_EMAIL_FILE). The script then mails you, through the Google Workspace CLI
+# (gws, signed in with `gws auth login`), when it opens a pull request and when it
+# fails. It stays quiet on days with nothing to do. Without the file it sends nothing.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 KEY="${CMS_BQ_KEY:-$HOME/.config/cms-market-share/key.json}"
 DATA=src/data/cms-market-share
-SLACK_URL_FILE="${CMS_SLACK_URL_FILE:-$HOME/.config/cms-market-share/slack-url}"
+EMAIL_FILE="${CMS_NOTIFY_EMAIL_FILE:-$HOME/.config/cms-market-share/notify-email}"
 LOG="${CMS_LOG:-$HOME/Library/Logs/cms-market-share-refresh.log}"
+STEP="starting"
 say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
 
-# Posts one message to Slack. Never makes the script fail.
+# Sends one email: notify <subject> <body>. Never makes the script fail.
 notify() {
-    [ -f "$SLACK_URL_FILE" ] || return 0
-    local payload
-    payload=$(node -e 'process.stdout.write(JSON.stringify({ text: process.argv[1] }))' "$1") || return 0
-    curl -sS -m 20 -o /dev/null -H 'Content-Type: application/json' --data "$payload" "$(tr -d '[:space:]' <"$SLACK_URL_FILE")" || say "Could not post to Slack."
+    [ -f "$EMAIL_FILE" ] || return 0
+    gws gmail +send --to "$(tr -d '[:space:]' <"$EMAIL_FILE")" --subject "$1" --body "$2" >/dev/null 2>&1 || say "Could not send the email."
 }
 
 RESTORE=0
@@ -37,8 +37,8 @@ on_exit() {
     fi
     if [ "$code" != 0 ]; then
         say "Failed with exit code $code."
-        notify "CMS market share refresh failed on $(hostname -s) (exit code $code). Last lines of $LOG:
-$(tail -n 6 "$LOG" 2>/dev/null || true)"
+        # The log can hold command output, so the mail names the step and the log file only.
+        notify "CMS market share refresh failed" "The scheduled refresh on $(hostname -s) failed while $STEP (exit code $code). The log is $LOG on that machine."
     fi
 }
 trap on_exit EXIT
@@ -49,15 +49,19 @@ if [ ! -f "$KEY" ]; then
 fi
 export GOOGLE_APPLICATION_CREDENTIALS="$KEY"
 
+STEP="checking the checkout for local changes"
 if [ -n "$(git status --porcelain)" ]; then
     say "The checkout has local changes. Nothing done."
     exit 1
 fi
 
+STEP="updating main"
 git checkout -q main
 git pull -q --ff-only
+STEP="installing dependencies"
 pnpm install --frozen-lockfile --silent
 
+STEP="loading the crawl from BigQuery"
 node scripts/cms-market-share/refresh.mjs --if-new
 
 if git diff --quiet -- "$DATA"; then
@@ -74,9 +78,11 @@ if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
     exit 0
 fi
 
+STEP="building the site"
 say "New data for $MONTH. Building."
 pnpm build
 
+STEP="opening the pull request"
 git checkout -q -b "$BRANCH"
 git add -- "$DATA"
 git commit -q -m "Refresh CMS market share data for $MONTH"
@@ -87,4 +93,4 @@ PR_URL=$(gh pr create --base main --head "$BRANCH" \
 git checkout -q main
 git branch -q -D "$BRANCH"
 say "Pull request opened for $MONTH: $PR_URL"
-notify "CMS market share data for $MONTH is ready. The build passed. Review and merge: $PR_URL"
+notify "CMS market share data for $MONTH is ready" "The scheduled refresh loaded the $MONTH crawl and the build passed. Review and merge: $PR_URL"
