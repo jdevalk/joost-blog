@@ -69,6 +69,8 @@ The script stops when a single query would scan more than 200 GB. Pass `--allow-
 
 It needs `gh`, logged in, and a service account key with the BigQuery Job User role on the project and BigQuery Data Editor on the dataset. The key goes in `~/.config/cms-market-share/key.json`; set `CMS_BQ_KEY` for another path. Without a key the script does nothing.
 
+For Slack messages, put an incoming webhook URL in `~/.config/cms-market-share/slack-url`. The script then posts when it opens a pull request and when it fails. It posts nothing on days with nothing to do.
+
 ### Requirements
 
 - The `gcloud` CLI, logged in with `gcloud auth application-default login`. The script also accepts a token in `BQ_ACCESS_TOKEN`.
