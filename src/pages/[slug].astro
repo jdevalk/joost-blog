@@ -4,6 +4,7 @@ import FormattedDate from '../components/FormattedDate.astro';
 import SchemaGraph from '../components/SchemaGraph.astro';
 import type { SchemaPageContext } from '../utils/schema';
 import { canonicalUrl } from '../utils/schema/constants';
+import ArticleBand from '../components/ArticleBand.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import { sortPostsByDateDesc, slugify, getReadingTime, getRelatedPosts } from '../utils/post-utils';
@@ -103,7 +104,7 @@ const primaryCategory = blogData?.categories?.[0] ?? null;
 {isBlog ? (
 <BaseLayout title={seoTitle} description={seoDescription} pageType="article" publishDate={blogData!.publishDate} updatedDate={effectiveUpdatedDate ?? undefined} categories={blogData!.categories} noindex={!!blogData!.draft}>
     <SchemaGraph pageContext={pageContext} />
-    <div class="sp-root sp-blocks sp-post">
+    <div class="sp-root sp-blocks sp-post sp-article">
 
         <section class="sp-post-hero" data-pagefind-body>
             <div class="sp-section-inner">
@@ -123,14 +124,14 @@ const primaryCategory = blogData?.categories?.[0] ?? null;
             <h1 class="sp-post-title" set:html={blogData!.title.replace(/\*([^*]+)\*/g, '<em>$1</em>')} />
 
             <div class="sp-post-meta-row">
-                <span>Published · <strong><FormattedDate date={blogData!.publishDate} /></strong></span>
+                <span><FormattedDate date={blogData!.publishDate} /></span>
                 {effectiveUpdatedDate && (
-                    <span>Updated · <strong><FormattedDate date={effectiveUpdatedDate} /></strong></span>
+                    <span>Updated <FormattedDate date={effectiveUpdatedDate} /></span>
                 )}
                 {readingTime && (
-                    <span><strong>{readingTime} min</strong> read</span>
+                    <span>{`${readingTime} ${readingTime === 1 ? 'minute' : 'minutes'}`}</span>
                 )}
-                <span>By <strong>Joost de Valk</strong></span>
+                <span>By Joost de Valk</span>
             </div>
             </div>
         </section>
@@ -170,24 +171,10 @@ const primaryCategory = blogData?.categories?.[0] ?? null;
 
         {relatedPosts && relatedPosts.length > 0 && (
             <section class="sp-related" data-pagefind-ignore="all">
-                <div class="sp-section-inner">
-                <div class="rel-head">
-                    <h3>Related writing</h3>
-                    <div class="meta">From the archive</div>
-                </div>
-                <div class="sp-related-grid">
-                    {relatedPosts.slice(0, 3).map(relPost => (
-                        <a href={`/${relPost.id}/`} class="sp-related-card">
-                            <div class="date">
-                                <FormattedDate date={relPost.data.publishDate} />
-                                {getReadingTime(relPost.body ?? '') && ` · ${getReadingTime(relPost.body ?? '')} min`}
-                            </div>
-                            <h4 set:html={relPost.data.title} />
-                            {relPost.data.excerpt && <p>{relPost.data.excerpt}</p>}
-                        </a>
-                    ))}
-                </div>
-                </div>
+                <h2>Read next</h2>
+                {relatedPosts.slice(0, 3).map((relPost, i) => (
+                    <ArticleBand post={relPost} index={i} total={3} showYear />
+                ))}
             </section>
         )}
 

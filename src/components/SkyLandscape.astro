@@ -1,0 +1,144 @@
+---
+// The web as a landscape, drawn from the CMS market share data at build time.
+// The sky is every site without a CMS, the ridge is WordPress, and the bright
+// layers underneath are everyone else.
+import data from '../data/cms-market-share/platforms.json';
+import SkyBackdrop from './SkyBackdrop.astro';
+
+const months = data.months;
+const last = months.length - 1;
+const sharesOf = (names: string[]) =>
+    months
+        .map((_, i) => names.reduce((sum, name) => sum + (data.platforms.find((p) => p.name === name)?.sites[i] ?? 0), 0) / data.totals.sites[i]!)
+        .map((v) => v * 100);
+
+const none = sharesOf(['No CMS']);
+const wordpress = sharesOf(['WordPress']);
+const named = [
+    { name: 'WordPress', colour: 'var(--ridge)', share: wordpress },
+    { name: 'Shopify', colour: '#b54631', share: sharesOf(['Shopify']) },
+    { name: 'Wix', colour: '#d76436', share: sharesOf(['Wix']) },
+    { name: 'Squarespace', colour: '#ec8648', share: sharesOf(['Squarespace']) },
+    { name: 'Drupal and Joomla', colour: '#f5a555', share: sharesOf(['Drupal', 'Joomla']) }
+];
+
+// The data ends at 90% of the width; the cliff after it is the future.
+const END = 90;
+const x = (i: number) => ((i / last) * END).toFixed(2);
+let top = none;
+const layers = named.map(({ name, colour, share }) => {
+    const from = top;
+    top = from.map((v, i) => v + share[i]!);
+    // Every layer runs to the bottom, so no gaps show between them.
+    const line = from.map((v, i) => `${x(i)} ${v.toFixed(2)}`).join('L');
+    return { name, colour, d: `M${line}V101H0Z` };
+});
+layers.push({ name: 'Everything else', colour: '#f9ca65', d: `M${top.map((v, i) => `${x(i)} ${v.toFixed(2)}`).join('L')}V101H0Z` });
+
+const monthName = (month: string) => new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const labels = months.map(monthName);
+const pct = (v: number) => `${v.toFixed(1)}%`;
+const series = { labels, none: none.map((v) => +v.toFixed(2)), wordpress: wordpress.map((v) => +v.toFixed(2)) };
+---
+
+<div class="gl-sky" data-sky style={`--x:${END}%;--y:${none[last]!.toFixed(2)}%`}>
+    <SkyBackdrop horizon={440} />
+    <svg class="gl-land" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {layers.map((l, i) => <path d={l.d} fill={i ? l.colour : undefined} class={i ? undefined : 'ridge'} />)}
+        <rect class="cliff" x={END} y={none[last]!.toFixed(2)} width="11" height="60"></rect>
+    </svg>
+    <div class="top">
+        <slot />
+    </div>
+    <div class="gl-read">
+        <b data-month>{labels[last]}</b>
+        <dl>
+            <div><dt>No CMS, the sky</dt><dd data-share>{pct(none[last]!)}</dd></div>
+            <div><dt>WordPress</dt><dd data-share>{pct(wordpress[last]!)}</dd></div>
+            <div><dt>All others</dt><dd data-share>{pct(100 - none[last]! - wordpress[last]!)}</dd></div>
+        </dl>
+    </div>
+    <input
+        class="gl-range"
+        type="range"
+        min="0"
+        max={last}
+        value={last}
+        step="1"
+        autocomplete="off"
+        aria-label="Month of the crawl"
+        aria-valuetext={labels[last]}
+    />
+</div>
+<div class="gl-key">
+    <span>
+        What the web is built on, {labels[0]} to {labels[last]}. Drag the <span data-orb>sun</span> to travel in time, or tap it to change the sky.
+    </span>
+    {
+        layers.map((l) => (
+            <span class="swatch">
+                <i style={`--c:${l.colour}`} />
+                {l.name}
+            </span>
+        ))
+    }
+</div>
+
+<script type="application/json" id="sky-data" set:html={JSON.stringify(series)} />
+
+<script>
+    const sky = document.querySelector<HTMLElement>('[data-sky]');
+    const range = document.querySelector<HTMLInputElement>('.gl-range');
+    const disc = document.querySelector<HTMLElement>('[data-disc]');
+    const month = document.querySelector<HTMLElement>('[data-month]');
+    const shares = [...document.querySelectorAll<HTMLElement>('[data-share]')];
+    const source = document.getElementById('sky-data')?.textContent;
+
+    if (sky && range && disc && month && source) {
+        const { labels, none, wordpress } = JSON.parse(source) as { labels: string[]; none: number[]; wordpress: number[] };
+        const last = labels.length - 1;
+
+        const show = (i: number) => {
+            sky.style.setProperty('--x', `${(i / last) * 90}%`);
+            sky.style.setProperty('--y', `${none[i]}%`);
+            month.textContent = labels[i]!;
+            range.setAttribute('aria-valuetext', labels[i]!);
+            [none[i]!, wordpress[i]!, 100 - none[i]! - wordpress[i]!].forEach((v, k) => (shares[k]!.textContent = `${v.toFixed(1)}%`));
+        };
+        const onSun = (e: PointerEvent) => {
+            const r = disc.getBoundingClientRect();
+            return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < r.width / 2;
+        };
+        const travel = (e: PointerEvent) => {
+            const r = sky.getBoundingClientRect();
+            const i = Math.max(0, Math.min(last, Math.round(((e.clientX - r.left) / r.width / 0.9) * last)));
+            range.value = String(i);
+            show(i);
+        };
+
+        range.addEventListener('input', () => show(Number(range.value)));
+
+        // A tap on the sun changes the sky; dragging it, or pressing anywhere else, moves through the months.
+        let down = false;
+        let tap = false;
+        let startX = 0;
+        sky.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 || (e.target as Element).closest('a, button, input')) return;
+            down = true;
+            startX = e.clientX;
+            tap = onSun(e);
+            if (!tap && e.pointerType === 'mouse') travel(e);
+        });
+        sky.addEventListener('pointermove', (e) => {
+            sky.style.cursor = onSun(e) ? 'pointer' : '';
+            if (!down || Math.abs(e.clientX - startX) < 7) return;
+            tap = false;
+            travel(e);
+        });
+        window.addEventListener('pointerup', () => {
+            if (down && tap) document.dispatchEvent(new Event('sky:next'));
+            down = tap = false;
+        });
+        window.addEventListener('pointercancel', () => (down = tap = false));
+    }
+</script>

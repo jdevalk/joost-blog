@@ -1,5 +1,6 @@
 ---
 import type { TableData } from '../../utils/cms-report';
+import { layerColour } from '../../utils/layers';
 
 interface Props {
     table: TableData;
@@ -9,14 +10,29 @@ interface Props {
     compact?: boolean;
     /** Column indexes to leave out on narrow screens. */
     hideOnMobile?: number[];
+    /**
+     * Index of the share column. Draws the ranked rows ("1. WordPress") as coloured
+     * layers, like the articles: the larger the share, the thicker the layer.
+     */
+    layers?: number;
 }
 
-const { table, numericFrom = 1, compact = false, hideOnMobile = [] } = Astro.props;
-// Changes are written with a sign (see fmtPoints). Rises show green, falls red.
+const { table, numericFrom = 1, compact = false, hideOnMobile = [], layers } = Astro.props;
+// Changes are written with a sign (see fmtPoints). Rises and falls get their own colour.
 const sign = (cell: string | number) => (typeof cell !== 'string' ? null : /^\+\d/.test(cell) ? 'pos' : /^−\d/.test(cell) ? 'neg' : null);
+
+const split = (cell: string | number) => /^(\d+)\. (.*)$/.exec(String(cell));
+const ranked = layers === undefined ? 0 : table.rows.filter((row) => split(row[0]!)).length;
+const rows = table.rows.map((cells, r) => {
+    const rank = r < ranked ? split(cells[0]!) : null;
+    if (!rank) return { cells, name: cells[0], rank: undefined, style: undefined };
+    const { background, text } = layerColour(r, ranked);
+    const share = Math.min(35, Number.parseFloat(String(cells[layers!])) || 0);
+    return { cells, name: rank[2], rank: rank[1], style: `--b:${background};--f:${text};--s:${share}` };
+});
 ---
 
-<div class:list={['cms-table', 'rounded-xl', { compact }]}>
+<div class:list={['cms-table', { compact, layered: ranked > 0 }]}>
     <table>
         {table.caption && <caption>{table.caption}</caption>}
         <thead>
@@ -32,22 +48,26 @@ const sign = (cell: string | number) => (typeof cell !== 'string' ? null : /^\+\
         </thead>
         <tbody>
             {
-                table.rows.map((row, r) => (
-                    <tr>
-                        {row.map((cell, i) =>
-                            i === 0 ? (
-                                <th scope="row">{cell}</th>
-                            ) : (
+                rows.map((row, r) => (
+                    <tr class:list={{ layer: row.rank }} style={row.style}>
+                        <th scope="row">
+                            {row.rank && <small>{row.rank}</small>}
+                            {row.name}
+                        </th>
+                        {row.cells.slice(1).map((cell, c) => {
+                            const i = c + 1;
+                            const tones = table.tones?.[i];
+                            return (
                                 <td
                                     class:list={[
-                                        { num: i >= numericFrom, 'm-hide': hideOnMobile.includes(i) },
-                                        table.tones?.[i] ? table.tones[i]![r] : sign(cell)
+                                        { num: i >= numericFrom, 'm-hide': hideOnMobile.includes(i), share: i === layers, arrow: tones },
+                                        tones ? tones[r] : sign(cell)
                                     ]}
                                 >
                                     {cell}
                                 </td>
-                            )
-                        )}
+                            );
+                        })}
                     </tr>
                 ))
             }

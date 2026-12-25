@@ -1,0 +1,1774 @@
+/*
+   Gloed: the site follows the reader's clock.
+   Four skies (morning, midday, evening, night) set every colour on the site.
+   BaseHead.astro picks one before first paint; src/scripts/sky.ts keeps it current.
+*/
+
+/* ── The skies ───────────────────────────────────────────── */
+:root {
+    --frame: 1600px;
+    --gut: 48px;
+    /* Colour runs edge to edge; content keeps to a centred frame. */
+    --edge: max(var(--gut), calc(50% - var(--frame) / 2));
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --cream: #ffe6cf;
+    --plum: #1f0615;
+    --glow: #f9ca65;
+}
+@media (max-width: 820px) {
+    :root {
+        --gut: 20px;
+    }
+}
+:root,
+:root[data-time='evening'] {
+    color-scheme: dark;
+    --parchment: #1f0615;
+    --parchment-2: #2d0d20;
+    --parchment-3: #41142c;
+    --ink: #ffe6cf;
+    --ink-soft: #dfbaa5;
+    --dusk: #f9ca65;
+    --terracotta: #f5a566;
+    --hero-bg: #5c1831;
+    --hero-bg-deep: #380e25;
+    --hero-fg: #ffe6cf;
+    --hero-accent: #f9ca65;
+    --field-bg: #380e25;
+    --field-bg-deep: #16040f;
+    --ring-3: #862935;
+    --ring-2: #b33e30;
+    --ring-1: #d45832;
+    --sun: #f9ca65;
+    --ridge: #380e25;
+    --btn: #f9ca65;
+    --btn-fg: #1f0615;
+    --stars: 0;
+}
+:root[data-time='morning'] {
+    color-scheme: light;
+    --parchment: #ffe0cf;
+    --parchment-2: #fbd7c5;
+    --parchment-3: #f9c8b2;
+    --ink: #380e25;
+    --ink-soft: #6f3b4b;
+    --dusk: #9f2d3d;
+    --terracotta: #f5a566;
+    --hero-bg: #f6a595;
+    --hero-bg-deep: #f7b295;
+    --hero-fg: #380e25;
+    --hero-accent: #781d2f;
+    --field-bg: #380e25;
+    --field-bg-deep: #1f0615;
+    --ring-3: #f7b295;
+    --ring-2: #f8c094;
+    --ring-1: #fad193;
+    --sun: #fef2b8;
+    --ridge: #74283e;
+    --btn: #380e25;
+    --btn-fg: #ffe6cf;
+}
+:root[data-time='midday'] {
+    color-scheme: light;
+    --parchment: #fdebc4;
+    --parchment-2: #fce2ac;
+    --parchment-3: #fad792;
+    --ink: #380e25;
+    --ink-soft: #6f3b4b;
+    --dusk: #9f3229;
+    --terracotta: #f5a566;
+    --hero-bg: #f7bb5b;
+    --hero-bg-deep: #f8c568;
+    --hero-fg: #380e25;
+    --hero-accent: #87261e;
+    --field-bg: #380e25;
+    --field-bg-deep: #1f0615;
+    --ring-3: #f8c568;
+    --ring-2: #f9d07a;
+    --ring-1: #fbdd93;
+    --sun: #fff6d8;
+    --ridge: #762423;
+    --btn: #380e25;
+    --btn-fg: #ffe6cf;
+}
+:root[data-time='night'] {
+    --parchment: #0e030c;
+    --parchment-2: #1c0a1a;
+    --parchment-3: #2f1428;
+    --ink-soft: #d5afa0;
+    --dusk: #f7ba76;
+    --hero-bg: #1c0b27;
+    --hero-bg-deep: #170614;
+    --hero-accent: #f7ba76;
+    --field-bg: #23112f;
+    --field-bg-deep: #07010a;
+    --ring-3: #291131;
+    --ring-2: #39193c;
+    --ring-1: #502743;
+    --sun: #ffe6cf;
+    --ridge: #170614;
+    --btn: #f7ba76;
+    --stars: 1;
+}
+:root {
+    --hero-rule: color-mix(in srgb, var(--hero-fg) 30%, transparent);
+    --field-fg: #ffe6cf;
+    /* Set by Header.astro on pages with a sticky bar, so in-page jumps clear it. */
+    --sp-header-h: 0px;
+}
+body {
+    background: var(--parchment);
+    color: var(--ink);
+    transition: background-color 0.9s;
+}
+::selection {
+    background: var(--dusk);
+    color: var(--parchment);
+}
+:where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--dusk);
+    outline-offset: 4px;
+}
+
+/* ── Header ──────────────────────────────────────────────── */
+.gl-head {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 32px;
+    padding: 18px var(--edge);
+    background: var(--hero-bg);
+    color: var(--hero-fg);
+    transition:
+        background-color 0.9s,
+        color 0.5s;
+}
+.gl-head :is(a, button) {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 44px;
+    color: inherit;
+    text-decoration: none;
+}
+.gl-head button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+.gl-head .logo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 27px;
+    letter-spacing: -0.01em;
+}
+.gl-head :is(a, button):hover,
+.gl-head [aria-current='page'],
+.gl-foot a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+}
+.gl-head :is(a, button):focus-visible {
+    outline-color: var(--hero-accent);
+}
+.gl-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 26px;
+}
+/* On the homepage the header sits in the sky; on text pages it sits on the page. */
+body:has(.gl-sky) .gl-head {
+    position: absolute;
+    inset: 0 0 auto;
+    background: none;
+}
+body:has(.sp-post-hero) .gl-head {
+    background: var(--parchment);
+    color: var(--ink);
+}
+@media (max-width: 820px) {
+    .gl-head {
+        padding-block: 10px;
+    }
+    .gl-head .logo {
+        font-size: 25px;
+        width: 100%;
+    }
+    .gl-head :is(.gl-nav a, button) {
+        font-size: 15px;
+    }
+    .gl-nav {
+        gap: 0 18px;
+    }
+}
+
+/* ── The sun ─────────────────────────────────────────────── */
+.gl-sun {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 0;
+    height: 0;
+    transition: translate 0.5s cubic-bezier(0.5, 0, 0.75, 0);
+}
+.gl-sun i {
+    --s: calc(var(--r) * var(--k, 1));
+    position: absolute;
+    left: calc(var(--s) * -1);
+    top: calc(var(--s) * -1);
+    width: calc(var(--s) * 2);
+    height: calc(var(--s) * 2);
+    border-radius: 50%;
+    transition: background-color 0.9s;
+}
+.gl-sun i:nth-child(1) {
+    --r: 430px;
+    background: var(--ring-3);
+}
+.gl-sun i:nth-child(2) {
+    --r: 300px;
+    background: var(--ring-2);
+}
+.gl-sun i:nth-child(3) {
+    --r: 190px;
+    background: var(--ring-1);
+}
+.gl-sun i:nth-child(4) {
+    --r: 104px;
+    background: var(--sun);
+}
+/* Craters, for when the sun is a moon */
+.gl-sun u {
+    position: absolute;
+    left: calc(var(--cx) * var(--k, 1));
+    top: calc(var(--cy) * var(--k, 1));
+    width: calc(var(--d) * var(--k, 1));
+    height: calc(var(--d) * var(--k, 1));
+    border-radius: 50%;
+    background: #e5c3ad;
+    opacity: var(--stars);
+    transition: opacity 0.6s;
+}
+.gl-sun.up {
+    transition: translate 0.8s var(--ease-out);
+}
+.gl-sun.down {
+    translate: 0 1000px;
+}
+
+/* ── Landscapes ──────────────────────────────────── */
+.gl-sky {
+    position: relative;
+    height: 900px;
+    overflow: hidden;
+    touch-action: pan-y;
+    background: var(--hero-bg);
+    color: var(--hero-fg);
+    transition:
+        background-color 0.9s,
+        color 0.5s;
+}
+.gl-stars {
+    position: absolute;
+    z-index: 1;
+    /* The bottom of the picture is the horizon, just behind the ridge. */
+    left: calc(65% - 2100px);
+    top: calc(48.9% - 640px);
+    max-width: none;
+    fill: var(--cream);
+    opacity: var(--stars);
+    transition: opacity 0.9s;
+}
+/* The stars shine through the halo, but not through the moon or the hills. */
+.gl-sky .gl-sun :is([data-disc], u) {
+    z-index: 2;
+}
+.gl-stars .faint {
+    fill-opacity: 0.4;
+}
+.gl-stars .r {
+    fill: #ffc09a;
+}
+.gl-stars .b {
+    fill: #e6e4ff;
+}
+@media (max-width: 820px) {
+    .gl-stars {
+        left: calc(50% - 2100px);
+    }
+}
+@keyframes gl-twinkle {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0.2;
+    }
+}
+/* Now and then a bright star flashes: four thin rays shoot out and are gone again. */
+.gl-stars .ray {
+    opacity: 0;
+    transform: scale(0);
+}
+/* A flash takes about 2.6 of the 108 seconds. */
+@keyframes gl-glint {
+    0% {
+        opacity: 0;
+        transform: scale(0) rotate(-10deg);
+    }
+    0.95% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    1.25% {
+        opacity: 0.9;
+        transform: scale(0.88) rotate(2deg);
+    }
+    2.4%,
+    100% {
+        opacity: 0;
+        transform: scale(0) rotate(10deg);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-time='night'] .gl-stars .ray {
+        animation: gl-glint var(--t) var(--d) ease-in-out infinite;
+    }
+    :root[data-time='night'] .gl-stars circle {
+        animation: gl-twinkle calc(var(--t) / 2) var(--d) ease-in-out infinite alternate;
+    }
+}
+.gl-land {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.gl-land .ridge,
+.gl-land .cliff {
+    transition: fill 0.9s;
+}
+.gl-land .ridge {
+    fill: var(--ridge);
+}
+.gl-land .cliff {
+    fill: var(--parchment);
+}
+/* The front page: the Monte Pisano behind Lucca. Hills further away take on more of the sky. */
+.gl-sky.lucca {
+    /* Without scripts. LuccaView.astro moves the sun along with the clock. */
+    --x: 87%;
+    --y: calc(100% - var(--hills) * 0.53);
+    /* A little shorter than the screen, so the newest headline shows below the hills. */
+    --h: clamp(640px, 100svh - 150px, 1080px);
+    --hills: calc((var(--h) - 300px) * 0.88);
+    height: var(--h);
+}
+:root[data-time='evening'] .lucca {
+    /* A shade darker than elsewhere, because the halo can lie behind the text here. */
+    --ring-3: #7c2534;
+    --ring-2: #9b3330;
+    --ring-1: #b5462d;
+    --haze: #a03a3f;
+}
+:root[data-time='night'] .lucca {
+    --haze: #5c2f55;
+}
+.lucca .gl-stars {
+    top: calc(100% - var(--hills) * 0.41 - 640px);
+}
+.gl-hills {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    bottom: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: var(--hills);
+    pointer-events: none;
+}
+.lucca ~ .gl-lead {
+    padding-top: 64px;
+}
+.gl-cue {
+    position: absolute;
+    z-index: 4;
+    left: var(--edge);
+    bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: var(--cream);
+    text-decoration: none;
+}
+.gl-cue:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+.gl-cue:focus-visible {
+    outline: 3px solid var(--cream);
+    outline-offset: 6px;
+}
+.gl-cue svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+@keyframes gl-nudge {
+    0%,
+    60%,
+    100% {
+        translate: 0 -3px;
+    }
+    80% {
+        translate: 0 5px;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .gl-cue svg {
+        animation: gl-nudge 2.6s ease-in-out infinite;
+    }
+}
+.gl-hills path {
+    transition: fill 0.9s;
+}
+.gl-hills .far {
+    fill: color-mix(in srgb, var(--ridge) 62%, var(--haze, var(--hero-bg)));
+}
+.gl-hills .middle {
+    fill: color-mix(in srgb, var(--ridge) 82%, var(--haze, var(--hero-bg)));
+}
+.gl-hills .near {
+    fill: var(--ridge);
+}
+.gl-sky .top {
+    position: relative;
+    z-index: 3;
+    padding: 114px var(--edge) 0;
+    pointer-events: none;
+}
+.gl-sky h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(50px, 9.6vw, 140px);
+    line-height: 0.96;
+    letter-spacing: -0.02em;
+}
+.gl-sky .top p {
+    max-width: 27em;
+    margin: 22px 0 0;
+    font-size: clamp(19px, 1.8vw, 25px);
+    line-height: 1.4;
+}
+.gl-read {
+    position: absolute;
+    z-index: 3;
+    left: var(--edge);
+    top: 57%;
+    pointer-events: none;
+    color: var(--cream);
+}
+.gl-read b {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.1;
+}
+.gl-read dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 40px;
+    margin: 16px 0 0;
+}
+.gl-read dt {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.3;
+}
+.gl-read dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 44px;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    font-feature-settings: 'lnum', 'tnum';
+}
+.gl-range {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    top: 77.5%;
+    width: 90%;
+    height: 44px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: none;
+    cursor: ew-resize;
+}
+.gl-range:focus-visible {
+    outline-color: var(--cream);
+    outline-offset: -4px;
+}
+.gl-range::-webkit-slider-runnable-track {
+    height: 3px;
+    background: var(--cream);
+}
+.gl-range::-moz-range-track {
+    height: 3px;
+    background: var(--cream);
+}
+.gl-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 30px;
+    height: 30px;
+    margin-top: -13.5px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sun);
+}
+.gl-range::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sun);
+}
+.gl-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 0;
+    padding: 22px var(--edge) 0;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+}
+.gl-key .swatch {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.gl-key i {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--c);
+}
+.gl-key .swatch:first-of-type i {
+    border: 2px solid var(--ink-soft);
+}
+.gl-key a {
+    color: inherit;
+    text-underline-offset: 4px;
+}
+.gl-key a:hover {
+    color: var(--dusk);
+}
+@media (min-width: 1800px) {
+    .gl-sky {
+        --k: 1.25;
+        height: clamp(900px, 42vw, max(900px, 88vh));
+    }
+    .gl-sky h1 {
+        font-size: 172px;
+    }
+    .gl-sky .top {
+        padding-top: 128px;
+    }
+}
+@media (min-width: 2400px) {
+    .gl-sky {
+        --k: 1.5;
+    }
+    .gl-sky h1 {
+        font-size: 196px;
+    }
+}
+@media (min-width: 3000px) {
+    .gl-sky {
+        --k: 1.75;
+    }
+}
+@media (max-width: 820px) {
+    .gl-sky {
+        --k: 0.62;
+        height: 800px;
+    }
+    .gl-stars {
+        opacity: calc(var(--stars) * 0.65);
+    }
+    .gl-sky .top {
+        padding-top: 158px;
+    }
+    .gl-read {
+        right: var(--gut);
+    }
+    .gl-read b {
+        font-size: 23px;
+    }
+    .gl-read dl {
+        gap: 4px 14px;
+    }
+    .gl-read dt {
+        font-size: 13px;
+    }
+    .gl-read dd {
+        font-size: 27px;
+    }
+    .gl-key {
+        gap: 4px 18px;
+        padding-top: 18px;
+    }
+}
+
+@media (max-width: 820px) {
+    .gl-sky.lucca {
+        --h: clamp(600px, 100svh - 110px, 780px);
+        --hills: min(400px, (var(--h) - 300px) * 0.88);
+    }
+    /* Zoomed in on the mountains, with Lucca in the middle. */
+    .gl-hills {
+        left: calc(50% - 617px);
+        width: 950px;
+    }
+}
+
+/* ── Lead article, notes, buttons ────────────────────────── */
+.gl-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 32px 64px;
+    align-items: end;
+    padding: 110px var(--edge) 100px;
+}
+.gl-lead h2,
+.gl-me h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    text-wrap: balance;
+}
+.gl-lead h2 {
+    font-size: clamp(42px, 6.3vw, 92px);
+}
+.gl-lead h2 a {
+    color: inherit;
+    text-decoration: none;
+}
+.gl-lead h2 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 5px;
+    text-underline-offset: 10px;
+}
+.gl-lead em,
+.gl-me em {
+    color: var(--dusk);
+}
+.gl-lead p {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.55;
+}
+.gl-btn {
+    display: inline-block;
+    margin-top: 26px;
+    padding: 15px 26px;
+    border: 0;
+    background: var(--btn);
+    color: var(--btn-fg);
+    font-family: var(--font-mono);
+    font-size: 17px;
+    line-height: 1.3;
+    text-decoration: none;
+    cursor: pointer;
+}
+.gl-btn:hover {
+    background: var(--dusk);
+    color: var(--parchment);
+}
+.gl-note {
+    margin: 0;
+    padding: 0 var(--edge) 26px;
+    font-size: 21px;
+}
+.gl-me {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    align-items: center;
+    padding: 120px var(--edge);
+}
+.gl-me h2 {
+    font-size: clamp(40px, 4.9vw, 70px);
+    line-height: 1.04;
+}
+.gl-me p {
+    max-width: 33em;
+    margin: 24px 0 0;
+    font-size: 20px;
+    line-height: 1.6;
+}
+.gl-me p a {
+    color: inherit;
+    text-decoration-color: var(--dusk);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+}
+.gl-me p a:hover {
+    color: var(--dusk);
+}
+.gl-disc {
+    width: 100%;
+    max-width: 500px;
+    aspect-ratio: 1;
+    margin: auto;
+    border-radius: 50%;
+    overflow: hidden;
+}
+.gl-disc img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 45%;
+}
+@media (max-width: 820px) {
+    .gl-lead,
+    .gl-me {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 64px;
+    }
+}
+
+/* ── Article layers ──────────────────────────────────────── */
+.gl-band {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 230px;
+    gap: 8px 32px;
+    align-items: center;
+    padding: 16px var(--edge);
+    color: var(--f);
+    text-decoration: none;
+    transition: padding-left 0.45s var(--ease-out);
+}
+.gl-band::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1px;
+    z-index: -1;
+    background: var(--b);
+    /* A swollen layer must not catch the pointer meant for its neighbour. */
+    pointer-events: none;
+    transition: transform 0.45s var(--ease-out);
+}
+.gl-band h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(26px, 2.75vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    transition: margin 0.45s var(--ease-out);
+}
+.gl-band em {
+    display: inline-block;
+    margin-right: 0.09em;
+    transform-origin: 0 80%;
+    transition:
+        transform 0.45s var(--ease-out),
+        margin 0.45s var(--ease-out);
+}
+.gl-band span {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 1.3;
+}
+.gl-band span:last-child {
+    text-align: right;
+}
+.gl-band.is-small h3 {
+    font-size: clamp(23px, 2vw, 30px);
+}
+.gl-band:is(:hover, :focus-visible) {
+    z-index: 2;
+}
+.gl-band:is(:hover, :focus-visible)::before {
+    transform: scaleY(1.22);
+}
+.gl-band:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+}
+/* The words after the em step aside, so it can tilt without touching them. */
+.gl-band:hover em {
+    margin-right: calc(0.09em + var(--room, 0.4em));
+    /* Long accents rise further, so they start lower and miss the line above. */
+    transform: translateY(calc((var(--room, 0.3em) - 0.3em) * 0.75)) rotate(-3deg) scale(1.06);
+}
+/* The title gets back the width the hover takes, so its lines never re-break. */
+.gl-band:hover h3 {
+    margin-right: calc(0px - var(--room, 0em) - var(--slide, 0px));
+}
+.gl-band:focus-visible {
+    outline-color: var(--f);
+    outline-offset: -6px;
+}
+@media (min-width: 821px) {
+    .gl-band:hover {
+        --slide: 32px;
+        padding-left: calc(var(--edge) + var(--slide));
+    }
+}
+/* Little room beside the title: a smaller tilt that moves nothing else. */
+@media (max-width: 1023px) {
+    .gl-band:hover {
+        --slide: 0px;
+    }
+    .gl-band:hover h3 {
+        margin-right: 0;
+    }
+    .gl-band:hover em {
+        margin-right: 0.09em;
+        transform: rotate(-2deg);
+    }
+}
+@media (max-width: 820px) {
+    .gl-band {
+        grid-template-columns: 1fr auto;
+        padding-block: 18px;
+    }
+    .gl-band h3 {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gl-band:hover em,
+    .gl-band:is(:hover, :focus-visible)::before {
+        transform: none;
+    }
+    .gl-band:hover h3 {
+        --room: 0em !important;
+    }
+}
+
+/* ── Sky picker and footer ───────────────────────────────── */
+.gl-time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 4px;
+    padding: 8px var(--edge) 8px calc(var(--edge) - 10px);
+    background: var(--ridge);
+    color: var(--cream);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    transition: background-color 0.9s;
+}
+.gl-time span {
+    padding: 0 10px;
+}
+.gl-time button {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.gl-time button:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+.gl-time button[aria-pressed='true'] {
+    background: var(--cream);
+    color: var(--plum);
+}
+.gl-time button:focus-visible {
+    outline-color: var(--cream);
+    outline-offset: -4px;
+}
+.gl-foot {
+    padding: 44px var(--edge) 36px;
+    background: var(--glow);
+    color: var(--plum);
+}
+.gl-foot a {
+    color: inherit;
+    text-decoration: none;
+}
+.gl-foot a:focus-visible {
+    outline-color: var(--plum);
+}
+.gl-foot .all {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(30px, 3.2vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+}
+.gl-foot-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: 32px 48px;
+    margin: 40px 0 44px;
+}
+.gl-foot-cols p {
+    max-width: 30em;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+}
+.gl-foot h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-text);
+    font-weight: 700;
+    font-size: 18px;
+}
+.gl-foot ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.gl-foot li a {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 36px;
+}
+.gl-foot small {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.5;
+}
+@media (max-width: 820px) {
+    .gl-time {
+        padding: 8px 10px;
+        font-size: 15px;
+    }
+    .gl-time span {
+        width: 100%;
+        padding-top: 8px;
+    }
+    .gl-time button {
+        padding: 0 5px;
+    }
+    .gl-foot-cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gl-foot-cols > :first-child {
+        grid-column: 1 / -1;
+    }
+    .gl-foot li a {
+        line-height: 44px;
+    }
+}
+
+/* ── Section pages: a small sun behind the title ─────────── */
+.sp-root .sp-hero {
+    --k: 1;
+    position: relative;
+    min-height: calc(395px * var(--k));
+    padding: 72px var(--edge) 84px;
+    background:
+        radial-gradient(
+            circle at 88% 100%,
+            var(--sun) calc(90px * var(--k)),
+            var(--ring-1) calc(90px * var(--k) + 1px) calc(165px * var(--k)),
+            var(--ring-2) calc(165px * var(--k) + 1px) calc(260px * var(--k)),
+            var(--ring-3) calc(260px * var(--k) + 1px) calc(375px * var(--k)),
+            transparent calc(375px * var(--k) + 1px)
+        ),
+        var(--hero-bg);
+    color: var(--hero-fg);
+    border: 0;
+}
+.sp-root .sp-hero .sp-display {
+    max-width: none;
+    margin: 0;
+    font-size: clamp(50px, 9.6vw, 140px);
+    line-height: 0.96;
+    letter-spacing: -0.02em;
+}
+.sp-root .sp-hero .sp-section-lede {
+    max-width: 27em;
+    margin: 22px 0 0;
+    padding: 0;
+    border: 0;
+    font-family: var(--font-text);
+    font-weight: 300;
+    font-style: normal;
+    font-size: clamp(19px, 1.8vw, 25px);
+    line-height: 1.4;
+    color: inherit;
+}
+@media (max-width: 820px) {
+    .sp-root .sp-hero {
+        --k: 0.45;
+        padding-block: 44px 96px;
+    }
+}
+
+/* ── Article page ────────────────────────────────────────── */
+.gl-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 44px;
+    overflow: hidden;
+    background: var(--hero-bg);
+    transition: background-color 0.9s;
+}
+/* The sun crosses the bar as you read, and is low when you reach the end. */
+.gl-bar .gl-sun {
+    --k: 0.24;
+    left: calc(4% + var(--p, 0) * 92%);
+    top: calc(28px + var(--p, 0) * 14px);
+}
+.gl-bar .gl-sun.down {
+    translate: 0 150px;
+}
+.gl-bar .gl-sun.up {
+    transition-duration: 0.35s;
+}
+/* Pages with a big sun: the bar takes no room and drops in after the hero. */
+body:has(.sp-root :is(.sp-hero, .gl-sky)) .gl-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    visibility: hidden;
+    translate: 0 -100%;
+    transition:
+        background-color 0.9s,
+        translate 0.35s var(--ease-out),
+        visibility 0.35s;
+}
+body:has(.sp-root :is(.sp-hero, .gl-sky)) .gl-bar.is-in {
+    visibility: visible;
+    translate: 0 0;
+}
+/* Suns you can tap to change the sky */
+.gl-sun-tap {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+.gl-sun-tap:focus-visible {
+    outline: 3px solid var(--hero-fg);
+    outline-offset: -5px;
+}
+.gl-bar .gl-sun-tap {
+    left: -44px;
+    top: -44px;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+}
+.lucca .gl-sun-tap {
+    z-index: 2;
+    left: calc(-104px * var(--k, 1));
+    top: calc(-104px * var(--k, 1));
+    width: calc(208px * var(--k, 1));
+    height: calc(208px * var(--k, 1));
+    border-radius: 50%;
+}
+.sp-hero > .gl-sun-tap {
+    left: calc(88% - 90px * var(--k));
+    bottom: 0;
+    width: calc(180px * var(--k));
+    height: calc(90px * var(--k));
+    border-radius: 999px 999px 0 0;
+}
+[data-sun] > .gl-sun-tap {
+    inset: 0;
+    border-radius: 50%;
+}
+.gl-bar-logo {
+    position: absolute;
+    left: var(--edge);
+    top: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 44px;
+    letter-spacing: -0.01em;
+    color: var(--hero-fg);
+    text-decoration: none;
+    visibility: hidden;
+    translate: 0 100%;
+    transition:
+        translate 0.45s var(--ease-out),
+        visibility 0.45s;
+}
+.gl-bar-logo.is-up {
+    visibility: visible;
+    translate: 0 0;
+}
+.gl-bar-logo:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+}
+.gl-bar-logo:focus-visible {
+    outline-color: currentColor;
+    outline-offset: -6px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .gl-bar-logo,
+    body:has(.sp-root :is(.sp-hero, .gl-sky)) .gl-bar {
+        transition: none;
+    }
+}
+body:has(.gl-bar) {
+    --sp-header-h: 44px;
+}
+.sp-root :is(.sp-post-hero, .sp-post-body) {
+    border: 0;
+    background: none;
+    color: inherit;
+}
+.sp-post .sp-post-hero {
+    padding: 80px var(--gut) 0;
+}
+.sp-post-hero .sp-section-inner {
+    max-width: 1280px;
+}
+.sp-root .sp-post-title {
+    max-width: none;
+    margin: 0;
+    font-size: clamp(42px, 6.8vw, 98px);
+    line-height: 1;
+    letter-spacing: -0.015em;
+    color: inherit;
+}
+.sp-root .sp-post-title em {
+    color: var(--dusk);
+}
+.sp-post-crumbs {
+    gap: 8px;
+    margin-bottom: 28px;
+    color: var(--ink-soft);
+}
+.sp-post-crumbs a {
+    color: inherit;
+}
+.sp-post-crumbs .sep {
+    color: inherit;
+}
+.sp-post-crumbs .sep:last-child {
+    display: none;
+}
+.sp-post-meta-row {
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin-top: 28px;
+    padding: 0;
+    border: 0;
+    font-size: 16px;
+    color: var(--ink-soft);
+}
+.sp-root .sp-post-body {
+    padding: 64px var(--gut) 90px;
+}
+.sp-prose > p {
+    max-width: none;
+    margin-bottom: 1.15em;
+    font-size: 21px;
+    line-height: 1.66;
+}
+.sp-prose :is(ul, ol) > li {
+    font-size: 21px;
+    line-height: 1.6;
+}
+.sp-article .sp-prose > p:first-child {
+    font-size: 27px;
+    line-height: 1.45;
+    color: var(--dusk);
+}
+.sp-prose em {
+    color: inherit;
+}
+.sp-prose a {
+    color: inherit;
+    border: 0;
+    text-decoration: underline;
+    text-decoration-color: var(--dusk);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+}
+.sp-prose a:hover {
+    color: var(--dusk);
+}
+.sp-prose h2 {
+    margin: 1.6em 0 0.6em;
+    padding: 0;
+    border: 0;
+    font-size: clamp(31px, 3.1vw, 42px);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    scroll-margin-top: calc(var(--sp-header-h) + 24px);
+}
+.sp-prose :is(h3, h4) {
+    font-style: normal;
+    font-weight: 700;
+    scroll-margin-top: calc(var(--sp-header-h) + 24px);
+}
+/* List bullets are small suns */
+.sp-prose ul > li::before {
+    content: '';
+    top: 0.52em;
+    left: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--dusk);
+}
+.sp-prose blockquote {
+    max-width: none;
+    margin: 56px 0;
+    padding: 48px 44px;
+    background: #a0372c;
+    color: var(--cream);
+    font-weight: 500;
+    font-size: clamp(27px, 2.7vw, 38px);
+    line-height: 1.2;
+}
+.sp-prose blockquote::before,
+.sp-prose blockquote::after {
+    content: none;
+}
+.sp-prose blockquote a {
+    text-decoration-color: currentColor;
+}
+.sp-prose blockquote a:hover {
+    color: inherit;
+    text-decoration-thickness: 3px;
+}
+.sp-prose blockquote p + p {
+    margin-top: 0.7em;
+}
+.sp-prose :is(pre, pre.astro-code) {
+    background: var(--field-bg) !important;
+    border: 0;
+    padding: 24px 26px;
+}
+.sp-prose :is(p, li, td) code {
+    background: var(--parchment-2);
+    color: inherit;
+}
+.sp-prose td {
+    color: inherit;
+}
+.sp-prose th,
+.sp-prose td {
+    font-size: 18px;
+}
+.sp-callout {
+    border: 0;
+}
+.sp-post-toc,
+.sp-post-margin .m-block {
+    border: 0;
+    padding-top: 0;
+}
+@media (min-width: 901px) {
+    .sp-post-toc {
+        top: calc(var(--sp-header-h) + 24px);
+        max-height: calc(100vh - var(--sp-header-h) - 48px);
+    }
+}
+.sp-post-toc ol {
+    gap: 10px;
+}
+.sp-post-toc ol li {
+    font-size: 17px;
+    line-height: 1.3;
+}
+.sp-post-toc ol li a {
+    display: block;
+}
+.sp-post-toc ol li.sub {
+    padding-left: 18px;
+    font-size: 16px;
+}
+.sp-post-toc [data-toc-link].active {
+    font-weight: 700;
+}
+.sp-post-toc .lbl,
+.sp-post-margin .m-lbl {
+    color: var(--ink-soft);
+}
+.sp-post-margin :is(.m-body, ul) {
+    font-size: 17px;
+}
+.sp-post-margin a {
+    color: inherit;
+    text-underline-offset: 4px;
+}
+.sp-post-margin a:hover {
+    color: var(--dusk);
+}
+.sp-share {
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-top: 56px;
+    padding: 0;
+    border: 0;
+}
+.sp-related h2 {
+    margin: 0;
+    padding: 0 var(--edge) 28px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(31px, 3.1vw, 42px);
+    letter-spacing: -0.01em;
+}
+@media (max-width: 820px) {
+    .sp-post .sp-post-hero {
+        padding-top: 44px;
+    }
+    .sp-root .sp-post-body {
+        padding-block: 36px 60px;
+    }
+    .sp-prose > p,
+    .sp-prose :is(ul, ol) > li {
+        font-size: 19px;
+    }
+    .sp-article .sp-prose > p:first-child {
+        font-size: 23px;
+    }
+    .sp-prose blockquote {
+        margin: 44px calc(var(--gut) * -1);
+        padding: 40px var(--gut);
+    }
+}
+
+/* ── Archive and category pages ──────────────────────────── */
+.arc-breadcrumb {
+    margin: 0 0 24px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+}
+.arc-breadcrumb a {
+    color: inherit;
+    text-underline-offset: 5px;
+}
+.arc-stats {
+    margin: 18px 0 0;
+    font-family: var(--font-mono);
+    font-size: 16px;
+}
+.arc-filters {
+    position: sticky;
+    top: var(--sp-header-h);
+    z-index: 39;
+    padding: 10px var(--edge);
+    background: var(--ridge);
+    color: var(--cream);
+    transition: background-color 0.9s;
+}
+.arc-filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 4px;
+}
+.arc-filter-label {
+    width: 4em;
+}
+.arc-filter-label,
+.arc-filter {
+    font-family: var(--font-mono);
+    font-size: 16px;
+}
+.arc-filter {
+    min-height: 36px;
+    padding: 0 11px;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+.arc-filter:hover {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+.arc-filter.active {
+    background: var(--cream);
+    color: var(--plum);
+}
+.arc-filter:focus-visible {
+    outline-color: var(--cream);
+    outline-offset: -4px;
+}
+.arc-count {
+    margin: 0;
+    padding: 22px var(--edge) 0;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--ink-soft);
+}
+.gl-lead.arc-featured {
+    padding-block: 56px 48px;
+}
+.arc-featured h2 {
+    font-size: clamp(38px, 4.9vw, 72px);
+}
+.arc-featured .arc-featured-meta {
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--ink-soft);
+}
+.arc-year {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    padding: 56px var(--edge) 14px;
+}
+.arc-year h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(48px, 6vw, 84px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-feature-settings: 'lnum';
+}
+.arc-year span {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--ink-soft);
+}
+.arc-main {
+    padding-bottom: 72px;
+}
+@media (max-width: 820px) {
+    .arc-filters {
+        position: static;
+    }
+    .arc-filter-label {
+        width: 100%;
+        padding-top: 6px;
+    }
+    .arc-filter {
+        min-height: 44px;
+        padding: 0 10px;
+        font-size: 15px;
+    }
+    .arc-filters-row {
+        margin-left: -10px;
+    }
+    .arc-filter-label {
+        padding-left: 10px;
+    }
+}
+
+/* ── Other pages ─────────────────────────────────────────── */
+.code-toc .gl-band {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 14px;
+}
+.code-toc b {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(26px, 2.75vw, 40px);
+    line-height: 1.1;
+}
+.sp-code-section-head {
+    padding: 100px var(--edge) 24px;
+    border: 0;
+}
+:is(.sp-pkg-list, .sp-plugins) {
+    max-width: none;
+    padding: 0 var(--edge) 40px;
+    background: none;
+}
+.sp-pkg:hover {
+    margin: 0;
+    padding-inline: 0;
+    background: none;
+}
+.sp-plugin {
+    border: 0;
+    background: var(--parchment-2);
+}
+.sp-plugin .icon {
+    border: 0;
+}
+.sp-plugin:hover {
+    background: var(--glow);
+    color: var(--plum);
+}
+.sp-plugin:hover :is(h4, p, a, .plugin-links) {
+    color: var(--plum);
+}
+.gl-research .gl-band {
+    align-items: baseline;
+    grid-template-columns: 170px minmax(0, 1fr);
+    padding-block: 56px;
+}
+.gl-research h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(32px, 4.4vw, 64px);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+}
+.gl-research p {
+    max-width: 36em;
+    margin: 16px 0 0;
+    font-size: 20px;
+    line-height: 1.5;
+}
+.gl-research .gl-band span:last-child {
+    text-align: left;
+}
+.gl-research .gl-band:is(:hover, :focus-visible)::before {
+    transform: scaleY(1.06);
+}
+.gl-research .gl-band:hover h2 {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
+}
+@media (max-width: 820px) {
+    .gl-research .gl-band {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 36px;
+    }
+}
+.sp-about-build {
+    background: var(--ridge);
+    color: var(--cream);
+}
+.sp-about-build-cta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+}
+.sp-about-build-cta a {
+    margin: 0;
+    font: 17px/1.3 var(--font-mono);
+}
+.sp-about-build-cta .gl-btn {
+    background: var(--glow);
+    color: var(--plum);
+}
+.sp-about-build-cta .more {
+    padding: 15px 0;
+    color: inherit;
+    text-underline-offset: 6px;
+}
+:is(.sp-submit, .sp-ask-submit) {
+    padding: 15px 26px;
+    background: var(--btn);
+    color: var(--btn-fg);
+    font: 17px/1.3 var(--font-mono);
+}
+:is(.sp-submit, .sp-ask-submit):hover:not(:disabled) {
+    background: var(--dusk);
+    color: var(--parchment);
+}
+.sp-ask-feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 18px;
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--ink-soft);
+}
+.sp-ask-feedback button {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--dusk);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    cursor: pointer;
+}
+/* Video thumbnails keep their own colours; only the play mark and length sit on top. */
+:is(.sp-about-talk-thumb, .sp-videos-thumb) {
+    border: 0;
+}
+:is(.sp-about-talk-thumb, .sp-videos-thumb)[data-has-thumb]::before {
+    background: linear-gradient(to bottom, rgb(31 6 21 / 5%), rgb(31 6 21 / 45%));
+}
+:is(.sp-about-talk-thumb .play, .sp-videos-thumb .thm-play) {
+    color: var(--glow);
+}
+:is(.sp-about-talk-thumb .dur, .sp-videos-thumb .thm-dur) {
+    background: var(--plum);
+    color: var(--glow);
+}
+.sp-videos-filter-bar .chip.on {
+    background: var(--ink);
+    color: var(--parchment);
+}
+.gl-tool {
+    padding: 64px var(--edge) 100px;
+}
+.gl-search {
+    max-width: calc(860px + var(--gut) * 2);
+    margin-inline: auto;
+    min-height: 480px;
+}
+.gl-search h1 {
+    margin: 0 0 28px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(48px, 7vw, 98px);
+    line-height: 1;
+}
+/* Tailwind's cool greys follow the sky on the older tool pages. */
+:root {
+    --color-white: var(--parchment-2);
+    --color-slate-50: var(--parchment-2);
+    --color-slate-100: var(--parchment-3);
+    --color-slate-200: var(--parchment-3);
+    --color-slate-300: var(--parchment-3);
+    --color-slate-400: var(--ink-soft);
+    --color-slate-500: var(--ink-soft);
+    --color-slate-600: var(--ink-soft);
+    --color-slate-700: var(--ink);
+    --color-slate-800: var(--ink);
+    --color-slate-900: var(--ink);
+}
+:root.dark {
+    --color-slate-100: var(--ink);
+    --color-slate-200: var(--ink);
+    --color-slate-300: var(--ink-soft);
+    --color-slate-600: var(--parchment-3);
+    --color-slate-700: var(--parchment-3);
+    --color-slate-800: var(--parchment-2);
+}
+.sp-post .gl-tool {
+    padding-inline: max(var(--gut), calc(50% - 640px));
+}
+:is(.gl-key a, .gl-me p a, .arc-breadcrumb a, .sp-post-margin a, .sp-about-build-cta .more) {
+    text-decoration-line: underline;
+}
+:is(.sp-code-stats, .sp-videos-stats) {
+    margin-top: 40px;
+    padding-top: 0;
+    border: 0;
+}
+.sp-related {
+    padding-bottom: 72px;
+}
+.sp-videos-featured {
+    padding: 80px var(--edge);
+    border: 0;
+}
+.sp-videos-featured-grid {
+    max-width: none;
+}
+.sp-videos-featured-poster {
+    border: 0;
+}
+.sp-videos-featured-poster::before {
+    content: none;
+}
+.sp-videos-featured .cta .primary {
+    padding: 15px 26px;
+    background: var(--glow);
+    color: var(--plum);
+    font: 17px/1.3 var(--font-mono);
+}
+.sp-ask-submit {
+    background: var(--glow);
+    color: var(--plum);
+}
+.sp-ask-examples {
+    max-width: 780px;
+}
+@media (max-width: 820px) {
+    .sp-about-social-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 560px) {
+    .sp-about-social-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+.sp-prose :is(a, code) {
+    overflow-wrap: anywhere;
+}
+.sp-prose pre code {
+    overflow-wrap: normal;
+}
+.sp-video-crumbs {
+    flex-wrap: wrap;
+}
+@media (max-width: 820px) {
+    /* Wide tables scroll on their own instead of widening the page. */
+    .sp-prose table {
+        display: block;
+        overflow-x: auto;
+    }
+    .sp-prose td a {
+        overflow-wrap: normal;
+    }
+}
+.pagefind-ui mark {
+    background: var(--parchment-3);
+    color: inherit;
+}
+/* Long words and wide embeds may not stretch the text column. */
+.sp-post-grid > *,
+.sp-video-prose {
+    min-width: 0;
+}
+@media (max-width: 900px) {
+    .sp-post-grid,
+    .sp-cms-body .sp-post-grid,
+    .sp-video-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 900px) {
+    .sp-video-grid > :empty {
+        display: none;
+    }
+}
+.sp-prose p {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 820px) {
+    .drafts-table {
+        display: block;
+        overflow-x: auto;
+    }
+}

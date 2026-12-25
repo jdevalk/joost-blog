@@ -7,29 +7,29 @@ export const NO_CMS_LABEL = 'No CMS detected';
 // The queries are published by src/pages/cms-market-share/queries/[file].sql.ts.
 export const REPO_SQL_URL = '/cms-market-share/queries';
 
-// Progress Planner palette, as used on the previous version of the report.
+// Warm, like the rest of the site. Teal, blue and olive keep neighbours apart.
 const PALETTE = [
-    '#faa310',
-    '#5d518d',
-    '#14b8a6',
-    '#f43f5e',
-    '#fbc468',
-    '#d67504',
-    '#0773b4',
-    '#f29798',
-    '#38296d',
-    '#048c87',
-    '#a7a0c5',
-    '#cf2441',
-    '#f7be0e',
-    '#956fad',
-    '#6a2f88',
-    '#fae173',
-    '#7dc399',
-    '#719acc'
+    '#9c2136',
+    '#e0662e',
+    '#dc9a12',
+    '#1f7d78',
+    '#5b2a5e',
+    '#c4568a',
+    '#76852b',
+    '#c08a68',
+    '#3f6291',
+    '#7a4a21',
+    '#e58f7b',
+    '#2f5a3c',
+    '#b8860b',
+    '#8c6bb0',
+    '#4f1d2e',
+    '#e3b75c',
+    '#6fa39a',
+    '#a3472b'
 ];
-const GREY = '#9ca3af';
-const SLATE = '#5b6472';
+const GREY = '#a08a80';
+const SLATE = '#5c4450';
 
 /** Gives every name a fixed colour, in the order given. */
 export function colorMap(names: string[]): Record<string, string> {
