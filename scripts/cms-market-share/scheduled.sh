@@ -10,14 +10,22 @@
 #
 # Email: put your address in ~/.config/cms-market-share/notify-email (or set
 # CMS_NOTIFY_EMAIL_FILE). The script then mails you, through the Google Workspace CLI
-# (gws, signed in with `gws auth login`), when it opens a pull request and when it
-# fails. It stays quiet on days with nothing to do. Without the file it sends nothing.
+# (gws), when it opens a pull request and when it fails. It stays quiet on days with
+# nothing to do. Without the file it sends nothing.
+#
+# The job uses its own gws login in ~/.config/cms-market-share/gws, with the key in a
+# file. The default gws login keeps its key in the macOS keychain, which a launchd or
+# SSH session cannot read. Sign in once, in a terminal on the machine itself:
+#   GOOGLE_WORKSPACE_CLI_CONFIG_DIR=~/.config/cms-market-share/gws \
+#   GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND=file \
+#   gws auth login --scopes https://www.googleapis.com/auth/gmail.send
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 KEY="${CMS_BQ_KEY:-$HOME/.config/cms-market-share/key.json}"
 DATA=src/data/cms-market-share
 EMAIL_FILE="${CMS_NOTIFY_EMAIL_FILE:-$HOME/.config/cms-market-share/notify-email}"
+GWS_DIR="${CMS_GWS_DIR:-$HOME/.config/cms-market-share/gws}"
 LOG="${CMS_LOG:-$HOME/Library/Logs/cms-market-share-refresh.log}"
 STEP="starting"
 say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
@@ -25,7 +33,7 @@ say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
 # Sends one email: notify <subject> <body>. Never makes the script fail.
 notify() {
     [ -f "$EMAIL_FILE" ] || return 0
-    gws gmail +send --to "$(tr -d '[:space:]' <"$EMAIL_FILE")" --subject "$1" --body "$2" >/dev/null 2>&1 || say "Could not send the email."
+    GOOGLE_WORKSPACE_CLI_CONFIG_DIR="$GWS_DIR" GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND=file gws gmail +send --to "$(tr -d '[:space:]' <"$EMAIL_FILE")" --subject "$1" --body "$2" >/dev/null 2>&1 || say "Could not send the email."
 }
 
 RESTORE=0
