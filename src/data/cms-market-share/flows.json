@@ -1,228 +1,228 @@
 {
- "generated": "2026-12-02",
- "from": "2025-11",
- "to": "2026-11",
+ "generated": "2026-12-27",
+ "from": "2025-12",
+ "to": "2026-12",
  "platforms": [
   {
    "name": "WordPress",
-   "start": 5537265,
-   "stayed": 3461879,
-   "switched": 190574,
-   "gone": 1884812,
-   "toNoCms": 160453,
-   "toOtherCms": 30121
+   "start": 5482453,
+   "stayed": 3296271,
+   "switched": 213433,
+   "gone": 1972749,
+   "toNoCms": 182820,
+   "toOtherCms": 30613
   },
   {
    "name": "Shopify",
-   "start": 659774,
-   "stayed": 446411,
-   "switched": 26673,
-   "gone": 186690,
-   "toNoCms": 24349,
-   "toOtherCms": 2324
+   "start": 696084,
+   "stayed": 472097,
+   "switched": 22401,
+   "gone": 201586,
+   "toNoCms": 19940,
+   "toOtherCms": 2461
   },
   {
    "name": "Wix",
-   "start": 439992,
-   "stayed": 274833,
-   "switched": 15099,
-   "gone": 150060,
-   "toNoCms": 10008,
-   "toOtherCms": 5091
+   "start": 432753,
+   "stayed": 264820,
+   "switched": 15931,
+   "gone": 152002,
+   "toNoCms": 10797,
+   "toOtherCms": 5134
   },
   {
    "name": "Squarespace",
-   "start": 246085,
-   "stayed": 162550,
-   "switched": 7195,
-   "gone": 76340,
-   "toNoCms": 3955,
-   "toOtherCms": 3240
+   "start": 242102,
+   "stayed": 153628,
+   "switched": 10304,
+   "gone": 78170,
+   "toNoCms": 7017,
+   "toOtherCms": 3287
   },
   {
    "name": "Joomla",
-   "start": 192467,
-   "stayed": 105084,
-   "switched": 11980,
-   "gone": 75403,
-   "toNoCms": 6297,
-   "toOtherCms": 5683
+   "start": 187111,
+   "stayed": 97528,
+   "switched": 12590,
+   "gone": 76993,
+   "toNoCms": 6880,
+   "toOtherCms": 5710
   },
   {
    "name": "Drupal",
-   "start": 157565,
-   "stayed": 105079,
-   "switched": 8258,
-   "gone": 44228,
-   "toNoCms": 4425,
-   "toOtherCms": 3833
+   "start": 155986,
+   "stayed": 99642,
+   "switched": 8722,
+   "gone": 47622,
+   "toNoCms": 4968,
+   "toOtherCms": 3754
   },
   {
    "name": "Webflow",
-   "start": 112853,
-   "stayed": 63515,
-   "switched": 8585,
-   "gone": 40753,
-   "toNoCms": 6217,
-   "toOtherCms": 2368
+   "start": 113078,
+   "stayed": 61690,
+   "switched": 9366,
+   "gone": 42022,
+   "toNoCms": 6908,
+   "toOtherCms": 2458
   },
   {
    "name": "Duda",
-   "start": 93415,
-   "stayed": 59250,
-   "switched": 4284,
-   "gone": 29881,
-   "toNoCms": 2752,
-   "toOtherCms": 1532
-  },
-  {
-   "name": "Tilda",
-   "start": 89061,
-   "stayed": 45930,
-   "switched": 3731,
-   "gone": 39400,
-   "toNoCms": 2861,
-   "toOtherCms": 870
+   "start": 91008,
+   "stayed": 54772,
+   "switched": 5807,
+   "gone": 30429,
+   "toNoCms": 4332,
+   "toOtherCms": 1475
   },
   {
    "name": "PrestaShop",
-   "start": 88274,
-   "stayed": 59816,
-   "switched": 3939,
-   "gone": 24519,
-   "toNoCms": 1824,
-   "toOtherCms": 2115
+   "start": 89260,
+   "stayed": 58887,
+   "switched": 4158,
+   "gone": 26215,
+   "toNoCms": 1899,
+   "toOtherCms": 2259
+  },
+  {
+   "name": "Tilda",
+   "start": 88055,
+   "stayed": 45160,
+   "switched": 3727,
+   "gone": 39168,
+   "toNoCms": 2785,
+   "toOtherCms": 942
   },
   {
    "name": "No CMS",
-   "start": 7279996,
-   "stayed": 4115465,
-   "switched": 106423,
-   "gone": 3058108,
+   "start": 7299513,
+   "stayed": 3955743,
+   "switched": 110978,
+   "gone": 3232792,
    "toNoCms": 0,
-   "toOtherCms": 106423
+   "toOtherCms": 110978
   }
  ],
  "moves": [
   {
    "from": "WordPress",
    "to": "No CMS",
-   "sites": 160453,
-   "fromStart": 5537265
+   "sites": 182820,
+   "fromStart": 5482453
   },
   {
    "from": "No CMS",
    "to": "WordPress",
-   "sites": 54496,
-   "fromStart": 7279996
+   "sites": 55774,
+   "fromStart": 7299513
   },
   {
    "from": "Shopify",
    "to": "No CMS",
-   "sites": 24349,
-   "fromStart": 659774
+   "sites": 19940,
+   "fromStart": 696084
   },
   {
    "from": "No CMS",
    "to": "Shopify",
-   "sites": 13027,
-   "fromStart": 7279996
+   "sites": 16226,
+   "fromStart": 7299513
   },
   {
    "from": "WordPress",
    "to": "Shopify",
-   "sites": 10838,
-   "fromStart": 5537265
+   "sites": 11606,
+   "fromStart": 5482453
   },
   {
    "from": "Wix",
    "to": "No CMS",
-   "sites": 10008,
-   "fromStart": 439992
-  },
-  {
-   "from": "Joomla",
-   "to": "No CMS",
-   "sites": 6297,
-   "fromStart": 192467
-  },
-  {
-   "from": "Webflow",
-   "to": "No CMS",
-   "sites": 6217,
-   "fromStart": 112853
-  },
-  {
-   "from": "Pixnet",
-   "to": "No CMS",
-   "sites": 4820,
-   "fromStart": 7516
-  },
-  {
-   "from": "Drupal",
-   "to": "No CMS",
-   "sites": 4425,
-   "fromStart": 157565
-  },
-  {
-   "from": "Joomla",
-   "to": "WordPress",
-   "sites": 4404,
-   "fromStart": 192467
+   "sites": 10797,
+   "fromStart": 432753
   },
   {
    "from": "Squarespace",
    "to": "No CMS",
-   "sites": 3955,
-   "fromStart": 246085
+   "sites": 7017,
+   "fromStart": 242102
   },
   {
-   "from": "No CMS",
-   "to": "Duda",
-   "sites": 3317,
-   "fromStart": 7279996
-  },
-  {
-   "from": "1C-Bitrix",
+   "from": "Webflow",
    "to": "No CMS",
-   "sites": 3232,
-   "fromStart": 81462
+   "sites": 6908,
+   "fromStart": 113078
+  },
+  {
+   "from": "Joomla",
+   "to": "No CMS",
+   "sites": 6880,
+   "fromStart": 187111
   },
   {
    "from": "Drupal",
-   "to": "WordPress",
-   "sites": 2915,
-   "fromStart": 157565
-  },
-  {
-   "from": "WordPress",
-   "to": "Webflow",
-   "sites": 2895,
-   "fromStart": 5537265
-  },
-  {
-   "from": "Tilda",
    "to": "No CMS",
-   "sites": 2861,
-   "fromStart": 89061
+   "sites": 4968,
+   "fromStart": 155986
+  },
+  {
+   "from": "Joomla",
+   "to": "WordPress",
+   "sites": 4409,
+   "fromStart": 187111
   },
   {
    "from": "Duda",
    "to": "No CMS",
-   "sites": 2752,
-   "fromStart": 93415
+   "sites": 4332,
+   "fromStart": 91008
+  },
+  {
+   "from": "No CMS",
+   "to": "Duda",
+   "sites": 3311,
+   "fromStart": 7299513
   },
   {
    "from": "No CMS",
    "to": "Wix",
-   "sites": 2675,
-   "fromStart": 7279996
+   "sites": 3114,
+   "fromStart": 7299513
+  },
+  {
+   "from": "WordPress",
+   "to": "Webflow",
+   "sites": 2867,
+   "fromStart": 5482453
+  },
+  {
+   "from": "Drupal",
+   "to": "WordPress",
+   "sites": 2829,
+   "fromStart": 155986
+  },
+  {
+   "from": "Tilda",
+   "to": "No CMS",
+   "sites": 2785,
+   "fromStart": 88055
+  },
+  {
+   "from": "1C-Bitrix",
+   "to": "No CMS",
+   "sites": 2481,
+   "fromStart": 79633
   },
   {
    "from": "No CMS",
    "to": "Webflow",
-   "sites": 2336,
-   "fromStart": 7279996
+   "sites": 2456,
+   "fromStart": 7299513
+  },
+  {
+   "from": "GoDaddy Website Builder",
+   "to": "No CMS",
+   "sites": 2442,
+   "fromStart": 57291
   }
  ],
  "matrix": {
@@ -236,64 +236,64 @@
   ],
   "rows": [
    [
-    3461879,
-    10838,
-    1325,
-    1323,
-    657,
-    160453,
-    15978,
-    1884812
+    3296271,
+    11606,
+    1247,
+    1213,
+    588,
+    182820,
+    15959,
+    1972749
    ],
    [
-    1635,
-    446411,
+    1773,
+    472097,
     47,
-    51,
-    6,
-    24349,
+    53,
+    3,
+    19940,
     585,
-    186690
+    201586
    ],
    [
-    2022,
-    721,
-    274833,
-    653,
-    29,
-    10008,
-    1666,
-    150060
+    2017,
+    778,
+    264820,
+    621,
+    23,
+    10797,
+    1695,
+    152002
    ],
    [
-    1221,
-    525,
-    344,
-    162550,
-    27,
-    3955,
-    1123,
-    76340
+    1260,
+    569,
+    304,
+    153628,
+    28,
+    7017,
+    1126,
+    78170
    ],
    [
-    4404,
-    86,
-    133,
+    4409,
+    96,
+    131,
     56,
-    105084,
-    6297,
-    1004,
-    75403
+    97528,
+    6880,
+    1018,
+    76993
    ],
    [
-    54496,
-    13027,
-    2675,
-    1173,
-    2024,
-    4115465,
-    33028,
-    3058108
+    55774,
+    16226,
+    3114,
+    1064,
+    1966,
+    3955743,
+    32834,
+    3232792
    ]
   ]
  }
