@@ -12,8 +12,7 @@
 //
 // Every step deletes the rows for its month and inserts them again, so running
 // it twice for the same month gives the same result.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DATASET, dryRun, gb, query } from './bq.mjs';
@@ -80,12 +79,12 @@ async function pool(items, worker) {
     );
 }
 
-/** Crawl dates (the 1st of a month) in the HTTP Archive, with row counts. Reads table metadata only. */
+/** Crawl dates (the 1st of a month) in the HTTP Archive, with row counts and the time of the last write. Reads table metadata only. */
 async function crawls() {
     const { rows } = await query(
-        "SELECT partition_id, total_rows FROM `httparchive.crawl.INFORMATION_SCHEMA.PARTITIONS` WHERE table_name = 'pages' AND partition_id LIKE '%01' AND partition_id >= '20180901' ORDER BY partition_id"
+        "SELECT partition_id, total_rows, UNIX_MILLIS(last_modified_time) AS modified FROM `httparchive.crawl.INFORMATION_SCHEMA.PARTITIONS` WHERE table_name = 'pages' AND partition_id LIKE '%01' AND partition_id >= '20180901' ORDER BY partition_id"
     );
-    return rows.map((r) => ({ date: `${r.partition_id.slice(0, 4)}-${r.partition_id.slice(4, 6)}-01`, rows: r.total_rows }));
+    return rows.map((r) => ({ date: `${r.partition_id.slice(0, 4)}-${r.partition_id.slice(4, 6)}-01`, rows: r.total_rows, modified: r.modified }));
 }
 
 async function loadedMonths() {
@@ -95,23 +94,8 @@ async function loadedMonths() {
     return rows.map((r) => `${r.partition_id.slice(0, 4)}-${r.partition_id.slice(4, 6)}-${r.partition_id.slice(6, 8)}`);
 }
 
-// A scheduled run remembers the size of the latest crawl here, to see when it stops growing.
-const STATE_FILE = join(homedir(), '.cache', 'cms-market-share', 'latest-crawl.json');
-const STABLE_MS = 20 * 60 * 60 * 1000;
-
-/** True when the latest crawl has had the same number of rows for at least 20 hours. */
-function crawlIsStable(latest) {
-    let seen = null;
-    try {
-        seen = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
-    } catch {
-        // First run, or an unreadable file: start counting from now.
-    }
-    if (seen && seen.date === latest.date && seen.rows === latest.rows) return Date.now() - seen.since >= STABLE_MS;
-    mkdirSync(dirname(STATE_FILE), { recursive: true });
-    writeFileSync(STATE_FILE, `${JSON.stringify({ date: latest.date, rows: latest.rows, since: Date.now() })}\n`);
-    return false;
-}
+// The HTTP Archive writes to a crawl for about two weeks. Once BigQuery has seen no write for this long, the crawl is finished.
+const QUIET_HOURS = 20;
 
 async function main() {
     if (flag('export-only')) {
@@ -150,8 +134,10 @@ async function main() {
                 console.log(`Not yet: the ${latest.date} crawl has ${latest.rows} rows, the one before has ${before.rows}.`);
                 return;
             }
-            if (!crawlIsStable(latest)) {
-                console.log(`Not yet: the ${latest.date} crawl has ${latest.rows} rows. Waiting until that number has not changed for 20 hours.`);
+            const readyAt = latest.modified + QUIET_HOURS * 60 * 60 * 1000;
+            if (!latest.modified || Date.now() < readyAt) {
+                const changed = latest.modified ? new Date(latest.modified).toISOString() : 'an unknown time';
+                console.log(`Not yet: the ${latest.date} crawl last changed at ${changed}. Waiting until it has been quiet for ${QUIET_HOURS} hours.`);
                 return;
             }
         }

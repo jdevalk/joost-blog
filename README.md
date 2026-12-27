@@ -65,7 +65,7 @@ The script stops when a single query would scan more than 200 GB. Pass `--allow-
 
 ### Scheduled run
 
-`scripts/cms-market-share/scheduled.sh` is made to run every day from `launchd` or cron. It runs `pnpm cms:refresh --if-new`, which does nothing until the latest crawl is not loaded yet and its row count has not changed for 20 hours. Then it loads the crawl, builds the site as a check, and opens a pull request with the new JSON files. It never pushes to `main`.
+`scripts/cms-market-share/scheduled.sh` is made to run every day from `launchd` or cron. It runs `pnpm cms:refresh --if-new`, which does nothing until the latest crawl is not loaded yet and BigQuery has recorded no write to it for 20 hours. Then it loads the crawl, builds the site as a check, and opens a pull request with the new JSON files. It never pushes to `main`.
 
 It needs `gh`, logged in, and a service account key with the BigQuery Job User role on the project and BigQuery Data Editor on the dataset. The key goes in `~/.config/cms-market-share/key.json`; set `CMS_BQ_KEY` for another path. Without a key the script does nothing.
 

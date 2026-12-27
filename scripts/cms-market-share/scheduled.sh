@@ -24,6 +24,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 KEY="${CMS_BQ_KEY:-$HOME/.config/cms-market-share/key.json}"
 DATA=src/data/cms-market-share
+# pnpm build rewrites these tracked files. Left changed, they would block the next run.
+GENERATED=public/.well-known/agent-skills
 EMAIL_FILE="${CMS_NOTIFY_EMAIL_FILE:-$HOME/.config/cms-market-share/notify-email}"
 GWS_DIR="${CMS_GWS_DIR:-$HOME/.config/cms-market-share/gws}"
 LOG="${CMS_LOG:-$HOME/Library/Logs/cms-market-share-refresh.log}"
@@ -41,6 +43,9 @@ on_exit() {
     local code=$?
     if [ "$RESTORE" = 1 ]; then
         git checkout -q -- "$DATA" 2>/dev/null || true
+        git checkout -q -- "$GENERATED" 2>/dev/null || true
+        # The checkout was clean at the start, so anything untracked here came from the build.
+        git clean -fdq -- "$GENERATED" 2>/dev/null || true
         git checkout -q main 2>/dev/null || true
     fi
     if [ "$code" != 0 ]; then
