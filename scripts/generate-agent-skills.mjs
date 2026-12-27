@@ -12,6 +12,7 @@ const SITE_URL = 'https://joost.blog';
 
 const SKILL_NAMES = [
     'astro-seo',
+    'content-seo',
     'emdash-github-actions',
     'github-profile',
     'github-repo',

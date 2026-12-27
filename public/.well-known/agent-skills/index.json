@@ -9,6 +9,13 @@
       "digest": "sha256:a18a59abbf9071b80a137f233d940daee0cd62c5445203c568f88e9221c57a8f"
     },
     {
+      "name": "content-seo",
+      "type": "skill-md",
+      "description": "Audits a blog post draft or page copy for content-level SEO: search intent fit, focus keyphrase placement, E-E-A-T signals (experience, expertise, authoritativeness, trustworthiness), helpfulness and originality, content freshness, and internal linking. Use when the user asks \"will this rank\", \"SEO check this post\", \"content SEO audit\", or \"optimize this post for search\" — or proactively after a readability pass on a post that's meant to rank. For how the prose reads, use the `readability-check` skill; for titles and meta descriptions, use `metadata-check`; for site-wide technical SEO (sitemaps, structured data, canonicals), use `astro-seo` or `static-seo`.",
+      "url": "https://joost.blog/.well-known/agent-skills/content-seo/SKILL.md",
+      "digest": "sha256:6fe4bbc27f29890e0c4c72032fb4f06acbb39cf9156e9259bc29aac4c75e9a11"
+    },
+    {
       "name": "emdash-github-actions",
       "type": "skill-md",
       "description": "Sets up GitHub Actions CI/CD workflows for EmDash plugins — TypeScript type-checking, ESLint linting, Vitest testing, npm publishing, and automated releases. ALWAYS use this skill when a user wants to create, add, set up, or configure GitHub Actions, CI/CD, automated checks, or deployment workflows for an EmDash plugin — even if they don't use the exact phrase \"GitHub Actions\". This includes any request to: add automated type-checking or linting to an EmDash plugin repo; set up testing in CI for a plugin; auto-publish a plugin to npm from GitHub; add security scanning or dependency auditing to a plugin pipeline; or generally \"add CI\", \"add automated checks\", \"set up workflows\", or \"automate\" anything related to an EmDash plugin's GitHub repository. Also trigger when someone wants quality gates on PRs or is setting up a new EmDash plugin repo and wants best practices for automation. If the user is inside an EmDash plugin repository and mentions anything about automated testing, code quality, deployment, or Git",
@@ -20,7 +27,7 @@
       "type": "skill-md",
       "description": "Audits and optimizes GitHub profile pages — profile README, metadata fields, pinned repositories, stats widgets, and contribution visibility. Use this skill whenever the user asks to improve, create, review, or optimize their GitHub profile, or mentions \"profile README\", \"GitHub bio\", \"pinned repos\", \"GitHub stats\", \"contribution graph\", or \"GitHub presence\". Also trigger when someone says things like \"make my GitHub look good\", \"I want a better GitHub profile\", \"help me stand out on GitHub\", \"set up my GitHub page\", or \"optimize my developer profile\". Works for both personal profiles and organization profile pages.",
       "url": "https://joost.blog/.well-known/agent-skills/github-profile/SKILL.md",
-      "digest": "sha256:2a0ec06eac56cc12d0f2acfd8e1845e740c4eeb79bf66cec9d66c5a636ceb0ca"
+      "digest": "sha256:5f9f259be6c2b1c9404edbe6b0dd7af7b2b64c098ee728e55f401bc841f1feaa"
     },
     {
       "name": "github-repo",
@@ -34,14 +41,14 @@
       "type": "skill-md",
       "description": "Reviews short high-value strings — page titles, meta descriptions, schema description fields, FAQ answers, GitHub repo taglines, profile bios, social-card copy, and other metadata where Flesch and paragraph-level readability checks don't apply. Checks front-loading, concreteness, filler, active voice, title/description duplication, difficult words, SERP-truncation fit, and one-idea-per-field. Use when the user asks to review metadata, a tagline, a bio, or SEO strings, or proactively after generating any short string with audience-facing impact. Chained into by astro-seo, wp-readme-optimizer, github-repo, and github-profile for their metadata outputs. For multi-paragraph prose, use the `readability-check` skill instead.",
       "url": "https://joost.blog/.well-known/agent-skills/metadata-check/SKILL.md",
-      "digest": "sha256:5a08319ef7e7396a4e4919a75bc436c7e86144ca4a2b9c1a31a74b3c21ba8b1e"
+      "digest": "sha256:dfa62f3613d8fff53e6bfe2113db489b3464bd767be7633b735de069637c5c5d"
     },
     {
       "name": "readability-check",
       "type": "skill-md",
-      "description": "Runs a readability audit on a blog post draft or other multi-paragraph prose, calibrated for readers who read English as a second language. Checks nine categories — paragraph structure, opening paragraph strength, tiered sentence length, passive voice, difficult words, filler and hedging, transitions, variation, and heading hierarchy — and reports a Flesch Reading Ease score with a per-category status. Use when the user asks to check readability, run a readability pass, or asks \"is this readable\", or proactively as a second pass after a substantial draft is complete. Also invoked by the github-repo, github-profile, and wp-readme-optimizer skills on their generated prose. For short strings (titles, meta descriptions, taglines, bios), use the `metadata-check` skill instead — Flesch and paragraph-level checks don't apply to them.",
+      "description": "Runs a readability audit on a blog post draft or other multi-paragraph prose, calibrated for readers who read English as a second language. Checks ten categories — overall structure and topic order, paragraph structure, opening paragraph strength, tiered sentence length, passive voice, difficult words, filler and hedging, transitions, variation, and heading hierarchy — and reports a Flesch Reading Ease score with a per-category status. Use when the user asks to check readability, run a readability pass, or asks \"is this readable\", or proactively as a second pass after a substantial draft is complete. Also invoked by the github-repo, github-profile, and wp-readme-optimizer skills on their generated prose. For short strings (titles, meta descriptions, taglines, bios), use the `metadata-check` skill instead — Flesch and paragraph-level checks don't apply to them.",
       "url": "https://joost.blog/.well-known/agent-skills/readability-check/SKILL.md",
-      "digest": "sha256:2942a2d9b3fd3f5c2a46848374141be9952903afd573477f924a74492dba902d"
+      "digest": "sha256:7a3e93e32be8de16c4b45f29a54947277a6203a3d738a1714a213f897e8e7fcd"
     },
     {
       "name": "wp-github-actions",

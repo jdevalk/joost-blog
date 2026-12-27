@@ -8,6 +8,7 @@
 //   node scripts/cms-market-share/refresh.mjs --export-only   only rewrite the JSON files
 //   node scripts/cms-market-share/refresh.mjs --skip-sites    rebuild aggregates from the per-site table
 //   node scripts/cms-market-share/refresh.mjs --only 06       run one query file (by the start of its name)
+//   node scripts/cms-market-share/refresh.mjs --if-new        for a scheduled run: do nothing unless a new, finished crawl is waiting
 //
 // Every step deletes the rows for its month and inserts them again, so running
 // it twice for the same month gives the same result.
@@ -39,7 +40,10 @@ function addMonths(date, n) {
 
 function statements(file) {
     let sql = readFileSync(join(SQL_DIR, file), 'utf8');
-    if (DATASET !== 'cms_market_share') sql = sql.replaceAll('SCHEMA IF NOT EXISTS cms_market_share', `SCHEMA IF NOT EXISTS ${DATASET}`).replaceAll('ALTER SCHEMA cms_market_share', `ALTER SCHEMA ${DATASET}`);
+    if (DATASET !== 'cms_market_share')
+        sql = sql
+            .replaceAll('SCHEMA IF NOT EXISTS cms_market_share', `SCHEMA IF NOT EXISTS ${DATASET}`)
+            .replaceAll('ALTER SCHEMA cms_market_share', `ALTER SCHEMA ${DATASET}`);
     return sql
         .split(/;\s*(?:\n|$)/)
         .map((s) => s.trim())
@@ -75,12 +79,12 @@ async function pool(items, worker) {
     );
 }
 
-/** Crawl dates (the 1st of a month) in the HTTP Archive, with row counts. Reads table metadata only. */
+/** Crawl dates (the 1st of a month) in the HTTP Archive, with row counts and the time of the last write. Reads table metadata only. */
 async function crawls() {
     const { rows } = await query(
-        "SELECT partition_id, total_rows FROM `httparchive.crawl.INFORMATION_SCHEMA.PARTITIONS` WHERE table_name = 'pages' AND partition_id LIKE '%01' AND partition_id >= '20180901' ORDER BY partition_id"
+        "SELECT partition_id, total_rows, UNIX_MILLIS(last_modified_time) AS modified FROM `httparchive.crawl.INFORMATION_SCHEMA.PARTITIONS` WHERE table_name = 'pages' AND partition_id LIKE '%01' AND partition_id >= '20180901' ORDER BY partition_id"
     );
-    return rows.map((r) => ({ date: `${r.partition_id.slice(0, 4)}-${r.partition_id.slice(4, 6)}-01`, rows: r.total_rows }));
+    return rows.map((r) => ({ date: `${r.partition_id.slice(0, 4)}-${r.partition_id.slice(4, 6)}-01`, rows: r.total_rows, modified: r.modified }));
 }
 
 async function loadedMonths() {
@@ -89,6 +93,9 @@ async function loadedMonths() {
     );
     return rows.map((r) => `${r.partition_id.slice(0, 4)}-${r.partition_id.slice(4, 6)}-${r.partition_id.slice(6, 8)}`);
 }
+
+// The HTTP Archive writes to a crawl for about two weeks. Once BigQuery has seen no write for this long, the crawl is finished.
+const QUIET_HOURS = 20;
 
 async function main() {
     if (flag('export-only')) {
@@ -111,8 +118,33 @@ async function main() {
     } else {
         // The HTTP Archive fills a crawl over several weeks. Do not load a crawl that is still much smaller than the one before it.
         const before = available[available.length - 2];
+        if (flag('if-new')) {
+            if ((await loadedMonths()).includes(latest.date)) {
+                // Loaded, but an earlier run may have stopped before the JSON files were kept.
+                const exported = JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'cms-market-share', 'platforms.json'), 'utf8')).latest;
+                if (exported === latest.date.slice(0, 7)) {
+                    console.log(`Nothing to do: the ${latest.date} crawl is already loaded.`);
+                } else {
+                    console.log(`The ${latest.date} crawl is loaded, but the JSON files are from ${exported}. Writing them again.`);
+                    await exportJson(ROOT);
+                }
+                return;
+            }
+            if (latest.rows < before.rows * 0.8) {
+                console.log(`Not yet: the ${latest.date} crawl has ${latest.rows} rows, the one before has ${before.rows}.`);
+                return;
+            }
+            const readyAt = latest.modified + QUIET_HOURS * 60 * 60 * 1000;
+            if (!latest.modified || Date.now() < readyAt) {
+                const changed = latest.modified ? new Date(latest.modified).toISOString() : 'an unknown time';
+                console.log(`Not yet: the ${latest.date} crawl last changed at ${changed}. Waiting until it has been quiet for ${QUIET_HOURS} hours.`);
+                return;
+            }
+        }
         if (latest.rows < before.rows * 0.8 && !flag('force')) {
-            throw new Error(`The ${latest.date} crawl has ${latest.rows} rows, the one before has ${before.rows}. It looks unfinished. Pass --force to load it anyway.`);
+            throw new Error(
+                `The ${latest.date} crawl has ${latest.rows} rows, the one before has ${before.rows}. It looks unfinished. Pass --force to load it anyway.`
+            );
         }
         months = [latest.date];
     }
