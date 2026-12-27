@@ -2588,6 +2588,11 @@
 
 /* Phone */
 @media (max-width: 600px) {
+    /* Wide tables scroll inside themselves, not the whole page. */
+    .sp-prose table {
+        display: block;
+        overflow-x: auto;
+    }
     .sp-header {
         padding: 0 20px;
     }

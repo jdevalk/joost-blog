@@ -1,6 +1,5 @@
 ---
 title: Elementor no longer <em>carries</em> WordPress
-draft: true
 seo:
   title: "Elementor no longer carries WordPress' growth"
   description: For years, Elementor's growth hid that the rest of WordPress was shrinking. In 2026 Elementor started losing share too, and so did WooCommerce.
@@ -14,18 +13,22 @@ categories:
   - Research
   - WordPress
 ---
+import LineGraph from '../../../components/LineGraph.astro';
+import StackedBars from '../../../components/StackedBars.astro';
 
 In 2021 I asked whether Elementor was [WordPress' secret growth driver](/elementor-wordpress-secret-growth-driver/). Five years later I can answer that with better data. It was, and in 2026 it stopped.
 
 Elementor was on 11.49% of all sites in March 2026. That was its peak. In December it was on 10.22%. WordPress itself went from 34.74% to 30.26% in a year.
 
-Earlier this month I wrote that [only 22% of new sites run WordPress](/share-of-new/). This post looks inside WordPress, to see which parts of it stopped growing. My first guess was that WooCommerce and all the old page builders were losing ground, and that Elementor was not. I was right about the first part. Elementor is now going down with the rest.
+Earlier this month I wrote that [only 22% of new sites run WordPress](/share-of-new/). That was the November crawl. The December data is in now, and it dropped further, to 20.5%. This post looks inside WordPress, to see which parts of it stopped growing. My first guess was that WooCommerce and all the old page builders were losing ground, and that Elementor was not. I was right about the first part. Elementor is now going down with the rest.
 
 ## What I saw in 2021
 
 Back then, I took WordPress' growth and subtracted Elementor's growth from it. In a few months, what was left had shrunk. I had eleven months of W3Techs data, so I kept it to a question.
 
 Now I can do the same with the [HTTP Archive](https://httparchive.org/) data behind my [CMS market share report](/cms-market-share/). These are shares of all sites, every December:
+
+<StackedBars caption="WordPress’ share of all sites, with and without Elementor">
 
 | December | WordPress | With Elementor | Without Elementor |
 | --- | ---: | ---: | ---: |
@@ -35,11 +38,13 @@ Now I can do the same with the [HTTP Archive](https://httparchive.org/) data beh
 | 2025 | 34.74% | 11.44% | 23.30% |
 | 2026 | 30.26% | 10.22% | 20.04% |
 
-Look at the last column. WordPress without Elementor lost share every single year. From 2022 to 2025 it lost 5.3 points. Elementor gained 4.6 points in the same time, so WordPress as a whole looked almost flat.
+</StackedBars>
+
+Look at the bottom part of each bar. WordPress without Elementor lost share every single year. From 2022 to 2025 it lost 5.3 points. Elementor gained 4.6 points in the same time, so WordPress as a whole looked almost flat.
 
 That does not mean those sites would not have picked WordPress without Elementor. Some would have used another page builder. But the growth was there, and nowhere else of that size.
 
-In 2026, both columns went down. There was nothing left to hide the decline.
+In 2026, both parts went down. There was nothing left to hide the decline.
 
 ## Almost everything lost new sites
 
@@ -67,11 +72,43 @@ You might think Elementor took those sites. Mostly, it did not. Of the WPBakery 
 
 ## WooCommerce is not losing its shops to Shopify
 
-WooCommerce kept growing longer than WordPress did. It peaked in January 2025, at 7.19% of all sites. In December 2026 it was at 6.27%.
+WooCommerce helped WordPress grow too, but earlier. From December 2019 to December 2022 it went from 4.08% to 6.57% of all sites, while WordPress as a whole gained 5.6 points. After that it slowed down. It peaked in January 2025, at 7.19%. In December 2026 it was at 6.27%.
 
-The easy explanation is that shops move to Shopify. Very few do. Of all WooCommerce sites in December 2025, 0.8% were on Shopify a year later.
+The easy explanation is that shops move to Shopify. Very few do. Of all WooCommerce sites in the data in December 2025, 0.8% were on Shopify a year later.
 
 The difference is again in the new sites. Since August 2026, Shopify has had more new sites than WooCommerce every month. In December that was 6.07% against 4.14%. Shopify does well every December, so part of that gap is the season. The change over the year is not.
+
+<LineGraph caption="Share of new sites, WooCommerce and Shopify" mark="Aug 2026">
+
+| Month | WooCommerce | Shopify |
+| --- | ---: | ---: |
+| Dec 2024 | 6.30% | 4.10% |
+| Jan 2025 | 6.36% | 4.23% |
+| Feb 2025 | 6.13% | 3.99% |
+| Mar 2025 | 6.23% | 4.07% |
+| Apr 2025 | 6.21% | 4.15% |
+| May 2025 | 6.14% | 4.20% |
+| Jun 2025 | 6.13% | 4.22% |
+| Jul 2025 | 5.93% | 4.21% |
+| Aug 2025 | 5.96% | 4.20% |
+| Sep 2025 | 5.88% | 4.27% |
+| Oct 2025 | 5.93% | 4.34% |
+| Nov 2025 | 5.96% | 4.50% |
+| Dec 2025 | 5.95% | 4.73% |
+| Jan 2026 | 5.89% | 4.72% |
+| Feb 2026 | 5.64% | 4.46% |
+| Mar 2026 | 5.52% | 4.39% |
+| Apr 2026 | 5.45% | 4.52% |
+| May 2026 | 5.31% | 4.50% |
+| Jun 2026 | 5.05% | 4.78% |
+| Jul 2026 | 4.88% | 4.78% |
+| Aug 2026 | 4.73% | 5.06% |
+| Sep 2026 | 4.61% | 5.23% |
+| Oct 2026 | 4.51% | 5.26% |
+| Nov 2026 | 4.37% | 5.61% |
+| Dec 2026 | 4.14% | 6.07% |
+
+</LineGraph>
 
 ## What still holds up
 
@@ -93,7 +130,7 @@ That share did not go to one other CMS. Shopify grew, from 4.73% to 6.07% of new
 
 Existing sites are moving as well. Of the WordPress sites of December 2025, 182,820 had no CMS a year later. The year before, that was 70,830. On 28% of this year's group the crawl now finds Tailwind CSS, and on 18% it finds Next.js. Those sites were most likely rebuilt.
 
-In 2021 I wrote that Elementor grew because it lets people build a site without knowing how to code. That was a very good reason to pick WordPress. Today you can describe a site to an AI tool and get one, and you do not need WordPress or a page builder for it. I think that is what we are looking at. But I cannot prove it with this data, because the crawl sees the framework and not the tool that wrote the code.
+In 2021 I wrote that Elementor grew because it lets people build a site without knowing how to code. That was a very good reason to pick WordPress back then. Today you can describe a site to an AI tool and get one, and you do not need WordPress or a page builder for it. I think that is what we are looking at. But I cannot prove it with this data, because the crawl just detects the framework and not the tool that wrote the code.
 
 ## Next month we will see more
 
@@ -101,7 +138,7 @@ Part of that is about to change. On December 16, the HTTP Archive [added a categ
 
 The HTTP Archive also got [better at finding Lovable sites](https://github.com/HTTPArchive/wappalyzer/pull/466). My December numbers have 10,191 of them. The developer who made that change found one of the new signals on about 83,000 pages in the same crawl.
 
-So expect a jump in January, and do not read it as growth. Most of it will be sites that were already there. The months after that will be the interesting ones.
+So expect a jump in January. That market share is real, but most of it will not be new. Those sites were already there, they just were not detected before. That can always happen with this type of data. The months after that will show how fast this group really grows.
 
 It will not show everything either. A site that someone built with an AI coding tool and put on their own hosting will still look like any other Next.js or Astro site. But for the first time, we will be able to count at least a part of this group.
 

@@ -1,0 +1,158 @@
+---
+/**
+ * Draws the Markdown table in its slot as stacked columns, and keeps the table
+ * below the chart. Expected columns: label, total, then the parts of that total,
+ * in stacking order from top to bottom.
+ *
+ * The values in the bars are CSS content, so the RSS feed, which drops the
+ * markup, only gets the caption and the table.
+ */
+interface Props {
+    caption: string;
+}
+
+const { caption } = Astro.props;
+const tableHtml = await Astro.slots.render('default');
+
+const cells = (html: string) => [...html.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '').trim());
+const [head = [], ...rows] = [...tableHtml.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => cells(m[1]!));
+const series = head.slice(2);
+const max = Math.max(...rows.map((row) => parseFloat(row[1]!)));
+
+if (!series.length || !Number.isFinite(max)) {
+    throw new Error(`StackedBars "${caption}" needs a table with a label, a total and at least one part.`);
+}
+---
+
+<figure class="stacked-bars">
+    <figcaption>{caption}</figcaption>
+    <div class="keys" aria-hidden="true">
+        {series.map((name, i) => <span class={`key part-${i}`} data-text={name} />)}
+    </div>
+    <div class="plot" role="img" aria-label={`${caption}. The numbers are in the table below the chart.`}>
+        {
+            rows.map(([label, total, ...parts]) => (
+                <div class="column" data-label={label}>
+                    <div class="bar" data-total={total} style={`height: ${(100 * parseFloat(total!)) / max}%`}>
+                        {parts.map((value, i) => (
+                            <div class={`part part-${i}`} data-text={value} style={`flex-grow: ${parseFloat(value)}`} />
+                        ))}
+                    </div>
+                </div>
+            ))
+        }
+    </div>
+    <details>
+        <summary>Show the numbers as a table</summary>
+        <div class="numbers"><Fragment set:html={tableHtml} /></div>
+    </details>
+</figure>
+
+<style>
+    .stacked-bars {
+        margin: 32px 0;
+        --part: var(--dusk);
+        --on-part: var(--parchment);
+    }
+    figcaption {
+        font-family: var(--font-display);
+        font-size: 20px;
+        line-height: 1.3;
+        color: var(--ink);
+    }
+    .part-0 {
+        --part: var(--terracotta);
+        --on-part: #1f1410;
+    }
+    .part-1 {
+        --part: var(--dusk);
+        --on-part: var(--parchment);
+    }
+    .keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 20px;
+        margin-top: 10px;
+        font-size: 15px;
+        color: var(--ink-soft);
+    }
+    .key::before {
+        content: '';
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 8px;
+        background: var(--part);
+    }
+    .key::after {
+        content: attr(data-text);
+    }
+    .plot {
+        display: flex;
+        gap: clamp(8px, 3%, 24px);
+        height: 380px;
+        margin-top: 16px;
+        font-size: clamp(13px, 0.6rem + 0.8vw, 16px);
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+    }
+    .column {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        /* The year has its own row, so bar heights stay in proportion. */
+        grid-template-rows: minmax(0, 1fr) auto;
+        align-items: end;
+        padding-top: 28px;
+    }
+    .column::after {
+        content: attr(data-label);
+        padding-top: 8px;
+        border-top: 1px solid var(--ink-soft);
+        color: var(--ink-soft);
+    }
+    .bar {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .bar::before {
+        content: attr(data-total);
+        position: absolute;
+        inset: auto 0 100%;
+        padding-bottom: 4px;
+        font-weight: 600;
+        color: var(--ink);
+    }
+    .part {
+        flex-basis: 0;
+        display: grid;
+        place-items: center;
+        background: var(--part);
+        color: var(--on-part);
+    }
+    .part::after {
+        content: attr(data-text);
+    }
+    details {
+        margin-top: 14px;
+        font-size: 16px;
+    }
+    .numbers {
+        overflow-x: auto;
+    }
+    .numbers :global(table) {
+        margin: 12px 0 0;
+    }
+    @media (max-width: 600px) {
+        .numbers :global(:is(th, td)) {
+            padding: 8px 6px;
+            font-size: 14px;
+        }
+    }
+    summary {
+        cursor: pointer;
+        color: var(--ink-soft);
+    }
+</style>
