@@ -9,6 +9,13 @@
       "digest": "sha256:a18a59abbf9071b80a137f233d940daee0cd62c5445203c568f88e9221c57a8f"
     },
     {
+      "name": "content-seo",
+      "type": "skill-md",
+      "description": "Audits a blog post draft or page copy for content-level SEO: search intent fit, focus keyphrase placement, E-E-A-T signals (experience, expertise, authoritativeness, trustworthiness), helpfulness and originality, content freshness, and internal linking. Use when the user asks \"will this rank\", \"SEO check this post\", \"content SEO audit\", or \"optimize this post for search\" — or proactively after a readability pass on a post that's meant to rank. For how the prose reads, use the `readability-check` skill; for titles and meta descriptions, use `metadata-check`; for site-wide technical SEO (sitemaps, structured data, canonicals), use `astro-seo` or `static-seo`.",
+      "url": "https://joost.blog/.well-known/agent-skills/content-seo/SKILL.md",
+      "digest": "sha256:6fe4bbc27f29890e0c4c72032fb4f06acbb39cf9156e9259bc29aac4c75e9a11"
+    },
+    {
       "name": "emdash-github-actions",
       "type": "skill-md",
       "description": "Sets up GitHub Actions CI/CD workflows for EmDash plugins — TypeScript type-checking, ESLint linting, Vitest testing, npm publishing, and automated releases. ALWAYS use this skill when a user wants to create, add, set up, or configure GitHub Actions, CI/CD, automated checks, or deployment workflows for an EmDash plugin — even if they don't use the exact phrase \"GitHub Actions\". This includes any request to: add automated type-checking or linting to an EmDash plugin repo; set up testing in CI for a plugin; auto-publish a plugin to npm from GitHub; add security scanning or dependency auditing to a plugin pipeline; or generally \"add CI\", \"add automated checks\", \"set up workflows\", or \"automate\" anything related to an EmDash plugin's GitHub repository. Also trigger when someone wants quality gates on PRs or is setting up a new EmDash plugin repo and wants best practices for automation. If the user is inside an EmDash plugin repository and mentions anything about automated testing, code quality, deployment, or Git",
