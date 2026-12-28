@@ -252,8 +252,13 @@ body:has(.sp-post-hero) .gl-head {
     opacity: var(--stars);
     transition: opacity 0.6s;
 }
+/* The sky turns first, then the sun or moon comes up. It got its new colours while it was
+   out of sight, so a rising sun never turns into a moon halfway. */
 .gl-sun.up {
-    transition: translate 0.8s var(--ease-out);
+    transition: translate 0.9s 0.2s var(--ease-out);
+}
+.gl-sun.up :is(i, u) {
+    transition: none;
 }
 .gl-sun.down {
     translate: 0 1000px;
@@ -1074,6 +1079,7 @@ body:has(.sp-post-hero) .gl-head {
 }
 .gl-bar .gl-sun.up {
     transition-duration: 0.35s;
+    transition-delay: 0s;
 }
 /* Pages with a big sun: the bar takes no room and drops in after the hero. */
 body:has(.sp-root :is(.sp-hero, .gl-sky)) .gl-bar {
