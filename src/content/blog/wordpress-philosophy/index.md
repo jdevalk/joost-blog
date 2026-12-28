@@ -38,7 +38,7 @@ But that world is changing. [Agents don't pick WordPress](/agents-dont-pick-word
 
 The promise is that you have a working WordPress within five minutes, with almost no setup. That was a great promise when the alternative was an afternoon of FTP and config files.
 
-Today, five minutes buys you a lot more elsewhere. In [the test I wrote about](/agents-dont-pick-wordpress/) this month, Claude Code was asked for a local news site with a handful of writers, and it built one. That is exactly the type of site WordPress is good at. But a new WordPress install would have given those writers an empty site. The new default theme in WordPress 7.2, [Ipsum](https://wordpress.org/themes/ipsum/), is even designed as a blank canvas.
+Today, five minutes buys you a lot more elsewhere. In [the test I wrote about](/agents-dont-pick-wordpress/) this month, Claude Code was asked for a local news site with a handful of writers, and it built one. That is exactly the type of site WordPress is good at. But a new WordPress install would have given those writers an empty site. The new default theme in WordPress 7.2, [Ipsum](https://wordpress.org/themes/ipsum/), is even designed as a blank canvas. WordPress is also working on [Mētis](https://make.wordpress.org/core/2026/11/13/introducing-metis-our-new-flagship-theme/), a theme with starter sites for things like news, magazines and portfolios. That's much closer to what these writers need, but unfortunately it's not what you get by default.
 
 The installer itself still does what it promised. But most people never see it, because their host installs WordPress for them. What they get out of the box is whatever that host puts in it, and WordPress itself has little to say about that.
 
@@ -160,6 +160,8 @@ Yet upkeep is still what people hold against WordPress, and agents do too. In th
 So I would turn on automatic updates for plugins and themes by default. Core already updates itself on new sites, but for plugins and themes you still have to switch it on yourself. That made sense when a bad update could take your site down and nobody would notice. But WordPress now goes back to the old version if an automatic plugin update causes a fatal error. And since September, WordPress.org [checks every plugin release for security problems](https://make.wordpress.org/plugins/2026/09/09/automated-security-review-for-plugin-releases/) before it sends it out, and blocks the risky ones.
 
 The hard parts are already there. I would start with new sites, like core did, and let people who want to test updates first switch it off. It won't fix everything, because some plugins never get a patch, and an update can break your checkout without a fatal error. But most site owners can't judge whether an update is urgent, and by the "decisions, not options" principle, WordPress shouldn't ask them to.
+
+For themes, there is one more thing to solve: an update overwrites any edits to the theme's own files. Those edits belong in a child theme, and WordPress already warns you about that when you edit a theme in the dashboard. But it should also warn you when a theme from WordPress.org was changed in another way, like over FTP or by an agent, before it updates that theme for the first time.
 
 WordPress' own [guide for agents](https://github.com/WordPress/agent-guide/blob/trunk/guide/core/choose-wordpress.md) already says to turn on automatic plugin updates on every site they build. If that's right for every site an agent builds, it should be the default for everybody.
 
