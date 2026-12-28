@@ -1,5 +1,5 @@
 ---
-title: WordPress' philosophy still holds up. <em>Does WordPress?</em>
+title: WordPress should follow <em>its own rules</em>
 seo:
   title: "WordPress' philosophy in the age of AI: does it still hold up?"
   description: I went through all eight of WordPress' design philosophies. Most are still right in the age of AI. WordPress itself follows fewer of them than it should.
@@ -17,9 +17,9 @@ password: philosophy-ec8464fb
 toc: true
 ---
 
-WordPress has a page with [its philosophy](https://wordpress.org/about/philosophy/): eight principles that explain how the software should be designed. They were written for a world where a person installs WordPress, clicks through the admin and writes a post.
+WordPress has a page with [its philosophy](https://wordpress.org/about/philosophy/): eight principles that explain how the software should be designed. They were written for a world where a person installs WordPress, clicks through the admin and writes a post. In that world, they worked incredibly well. They helped a small blogging tool grow into the software behind [more than a third of all websites](/elementor-stopped-carrying-wordpress/). No other CMS has ever come close.
 
-That world is changing. [Agents don't pick WordPress](/agents-dont-pick-wordpress/), and [only 22% of new sites](/share-of-new/) run it. So I went through all eight, and asked two questions about each. Is this still the right call, now that we have AI? And does WordPress follow it?
+But that world is changing. [Agents don't pick WordPress](/agents-dont-pick-wordpress/), and [only 22% of new sites](/share-of-new/) run it. So I went through all eight, and asked two questions about each. Is this still the right call, now that we have AI? And does WordPress follow it?
 
 | Philosophy                  | Still right?                 | Does WordPress follow it?            |
 | --------------------------- | ---------------------------- | ------------------------------------ |
@@ -42,11 +42,15 @@ The installer itself still does what it promised. But most people never see it, 
 
 WordPress is working on this. It just published [a guide for AI agents](https://wordpress.org/agents/). You paste a prompt into your agent, and the guide tells it which questions to ask, how to pick plugins, and how to show you a working draft before you pay for hosting. It has starting points for more than twenty types of sites, and a news site is one of them. I think it's a very good step. But you have to know about it, and you have to want WordPress already. Somebody who just asks an agent for a news site will not get this guide.
 
+### A way in for your agent
+
 "Out of the box" should also mean that your agent can work with the site once it's there, and that part is not ready. You need to install the [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin, make sure there are useful abilities for it to call, and create an application password by hand. The abilities that core itself has for content, users and settings [can only read](https://make.wordpress.org/core/2026/11/24/core-abilities-for-content-users-and-settings-in-wordpress-7-2/). WordPress' own AI team [says](https://make.wordpress.org/ai/2026/10/28/wordpress-for-the-agentic-web/) this "is not a scalable approach for the broad WordPress user base". They want to fix it in WordPress 7.3, which is [proposed for April](https://make.wordpress.org/core/2026/12/14/2027-majors/). I hope they make it.
 
 It can be done, because we already do it. At [Your.Online](/progress-planner-joins-your-online/) we built our own AI connector on top of that same MCP Adapter, and we're shipping it to customers on more and more of our hosting brands. You connect your AI tool by logging in using OAuth: you log in to your own site and approve the tool, and you never have to create or copy an application password. The agent can then change things too, and not only read them, but never more than your own account is allowed to do. There's a log of what it did, and you can pause its access. I'd rather see all of that in core, so that it doesn't depend on who your host is.
 
-When core has this, I'd make it part of the famous five-minute install, together with one other question: what is this site for? The installer now asks for a site title, but not whether you're starting a restaurant, a shop or a local news site. With that answer, WordPress could give you the right pages and suggest the right plugins, instead of an empty site. The starting points for that are already in the guide for agents.
+### A new five-minute install
+
+When core lets you connect an agent that easily, I'd make it part of the famous five-minute install, together with one other question: what is this site for? The installer now asks for a site title, but not whether you're starting a restaurant, a shop or a local news site. With that answer, WordPress could give you the right pages and suggest the right plugins, instead of an empty site. The starting points for that are already in the guide for agents. I asked for a question like this [back in 2014](/videos/joost-de-valk-the-devastating-power-of-defaults/), and I think we need it even more now.
 
 Then WordPress asks if you want to connect an agent. If you say yes, it sets up the login for that agent right there, and shows you how to revoke it later. The agent can also read what the site is for, so you don't have to explain it again. Hosts could offer the same steps when they install WordPress for you. That is what an easy setup looks like now: five minutes after you start, your agent can start building.
 
@@ -60,11 +64,15 @@ Those are the people WordPress should design for. Agents will do some of the wor
 
 Does WordPress do that? The new guide for agents gives the clearest answer I know of. It says to choose WordPress when people need to edit the content, when you need accounts, or when you sell something. It even tells agents when something else may fit better, like for a single static page. That's the kind of choice I mean.
 
-But the software and the philosophy page don't make that choice yet. Take real-time collaboration, the feature that lets several people edit a post together. In April [I wrote](/wordpress-refactor-not-redecorate/) that most sites would never use it, and I still think so. For a publication, it could be very useful. But the philosophy page describes somebody who writes alone. If WordPress wants to build for teams, it should say so on that page, and then make other choices for teams as well.
+But the software and the philosophy page don't make that choice yet. Take real-time collaboration, the feature that lets several people edit a post together. In April [I wrote](/wordpress-refactor-not-redecorate/) that most sites would never use it, and I still think so. It's a nice to have, but only if WordPress can do it cheaply for everyone. Right now, it's the wrong problem to solve: a better data model would help every site, and that work is still waiting.
+
+It also doesn't fit the philosophy page, which describes somebody who writes alone. If WordPress wants to build for teams, it should say so on that page, and then make other choices for teams as well.
 
 ## Decisions, not options
 
 Every option you give a user is a decision you force them to make. If they don't understand the question, it only frustrates them.
+
+And most people never change a setting at all, so whatever you pick as the default is what they get. I gave a talk about that at WordCamp Europe in 2014, called [The Devastating Power of Defaults](/videos/joost-de-valk-the-devastating-power-of-defaults/). In our own SEO plugin, a feature that was on by default was on for about 82% of sites. A similar feature that was off by default was hardly used. I said then that your software is only as good as the defaults that it ships with, and I stand by that today.
 
 Agents have trouble with too many options as well. There are classic themes and block themes, patterns, block styles, `theme.json` and custom CSS, and often you can solve the same problem in several of them. A developer learns over the years which one to use. An agent has to work it out again for every site, unless somebody decides for it. The new guide does that: it tells agents to use a block theme. That's a good decision, and I'd like to see WordPress itself make more of them.
 
@@ -163,7 +171,7 @@ They also don't only speak for themselves. For every person who complains loudly
 
 I also don't believe the WordCamp part. Most people you meet at a WordCamp work with WordPress for a living, so they are a vocal minority too. You will rarely meet the editor of a small publication there, or somebody who runs a shop. You certainly won't meet the people who asked an AI for a website and never heard the word WordPress. If you want to know what they need, you have to go and look for them.
 
-And the biggest decisions, like the one about real-time collaboration, are made by one person. I agreed with that one, but this principle promises something else. (We're an investor in Automattic, Matt's company, through [Emilia Capital](https://emilia.capital/).)
+And the biggest decisions are made by one person. It was Matt who took real-time collaboration out of 7.0, for example. Whether you agree with a decision like that or not, this principle promises something else. (We're an investor in Automattic, Matt's company, through [Emilia Capital](https://emilia.capital/).)
 
 ## Our bill of rights
 
