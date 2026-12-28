@@ -1,0 +1,263 @@
+---
+// The painted landscape on the front page: glow, moon, clouds, hills and the slope the page starts
+// on. LuccaView.astro puts the sun, the stars and the text around it.
+import { HEIGHT, SHORE, WIDTH, clouds, cypresses, glow, hills, shoreLand, shoreStrokes } from '../utils/lucca-painting';
+import { MOON, moon } from '../utils/moon';
+
+const painting = hills();
+const face = moon();
+---
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    {/* Uneven edges, as the hairs of a brush leave them. */}
+    <filter id="bristle" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".016 .034" numOctaves="2" seed="6"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" scale="8" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+</svg>
+<svg class="moon" width={MOON * 2} height={MOON * 2} viewBox={`${-MOON} ${-MOON} ${MOON * 2} ${MOON * 2}`} aria-hidden="true">
+    <defs>
+        <clipPath id="moon-edge">
+            <circle r={MOON}></circle>
+        </clipPath>
+        {/* Flatter and darker towards the edge, so it looks like a ball. */}
+        <radialGradient id="moon-round">
+            <stop offset=".6" stop-color="#4a2f4a" stop-opacity="0"></stop>
+            <stop offset=".9" stop-color="#4a2f4a" stop-opacity=".12"></stop>
+            <stop offset="1" stop-color="#4a2f4a" stop-opacity=".34"></stop>
+        </radialGradient>
+        <filter id="moon-paint" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="8"></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" scale="11" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+            <feGaussianBlur stdDeviation="1.3"></feGaussianBlur>
+        </filter>
+        <filter id="moon-soft" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="4"></feGaussianBlur>
+        </filter>
+        <filter id="moon-glow" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="1.4"></feGaussianBlur>
+        </filter>
+    </defs>
+    <g clip-path="url(#moon-edge)">
+        <circle class="ground" r={MOON}></circle>
+        <g filter="url(#moon-paint)">
+            <path class="seas" d={face.seas}></path>
+        </g>
+        <path class="deep" d={face.deep} filter="url(#moon-soft)"></path>
+        <g class="young" filter="url(#moon-glow)">
+            <path d={face.streaks}></path>
+            <path d={face.bright}></path>
+        </g>
+        <path class="craters" d={face.craters}></path>
+        <circle r={MOON} fill="url(#moon-round)"></circle>
+    </g>
+</svg>
+<svg class="clouds" viewBox={`0 0 ${WIDTH} 900`} preserveAspectRatio="none" aria-hidden="true">
+    {clouds().map((d) => <path d={d} />)}
+</svg>
+<svg class="glow" width="900" height="900" viewBox="-450 -450 900 900" aria-hidden="true">
+    {glow().map((d) => <path d={d} />)}
+</svg>
+<svg class="gl-hills" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+    {
+        painting.map(({ shape, paint }, k) => (
+            <g class="hill" style={`--near:${Math.round((k / (painting.length - 1)) * 100)}%`}>
+                <clipPath id={`hill-${k}`}>
+                    <path d={shape} />
+                </clipPath>
+                <g clip-path={`url(#hill-${k})`}>
+                    <rect class="base" x="-20" width={WIDTH + 40} height={HEIGHT * 2} />
+                    {paint.map(({ d, tone, width }) => (
+                        <path class={`tone-${tone}`} d={d} stroke-width={width} />
+                    ))}
+                </g>
+                {k === painting.length - 1 && cypresses().map((tree) => <path class="tree" d={tree} />)}
+            </g>
+        ))
+    }
+</svg>
+<svg class="shore" viewBox={`0 0 ${WIDTH} ${SHORE}`} preserveAspectRatio="none" aria-hidden="true">
+    <path class="land" d={shoreLand()}></path>
+    {shoreStrokes().map((d) => <path class="dab" d={d} />)}
+</svg>
+
+<style is:global>
+    /* Paint: solid colours, with more of the sky in the hills further away */
+    .gl-sky.lucca {
+        --lit: #f08a6b;
+        --shade: #561a35;
+        --air: #e08a86;
+    }
+    :root[data-time='midday'] .gl-sky.lucca {
+        --lit: #ea8f3c;
+        --shade: #571518;
+        --air: #df8f45;
+    }
+    :root[data-time='evening'] .gl-sky.lucca {
+        --lit: #d35f3a;
+        --shade: #2a0a1e;
+        --air: #8f3540;
+    }
+    :root[data-time='night'] .gl-sky.lucca {
+        --lit: #8a6a9f;
+        --shade: #12061b;
+        --air: #4a2c5a;
+    }
+    .lucca .clouds {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        pointer-events: none;
+    }
+    /* From back to front: glow, stars, sun or moon, clouds. Clicks pass through the clouds to the sun. */
+    .gl-sky.lucca {
+        isolation: isolate;
+    }
+    .gl-sky.lucca .glow {
+        z-index: -1;
+    }
+    .gl-sky.lucca .gl-stars {
+        z-index: 0;
+    }
+    .gl-sky.lucca .gl-sun i,
+    .gl-sky.lucca .gl-sun u {
+        z-index: 1;
+    }
+    .gl-sky.lucca .gl-sun u {
+        display: none;
+    }
+    /* Lies on the disc of the sun, and only shows at night. */
+    .lucca .moon {
+        position: absolute;
+        z-index: 1;
+        left: var(--x);
+        top: var(--y);
+        max-width: none;
+        translate: -50% -50%;
+        scale: var(--k, 1);
+        opacity: var(--stars);
+        transition: opacity 0.6s;
+        pointer-events: none;
+    }
+    .lucca .moon .ground {
+        fill: #f4e9da;
+    }
+    .lucca .moon .seas {
+        fill: #cbb8b0;
+    }
+    .lucca .moon .deep {
+        fill: #a8939a;
+    }
+    .lucca .moon .young {
+        fill: #fffaf0;
+        opacity: 0.75;
+    }
+    .lucca .moon .craters {
+        fill: #cdb9ae;
+    }
+    :root[data-time='night'] .gl-sky.lucca .gl-sun i[data-disc] {
+        filter: none;
+        scale: 0.99;
+    }
+    .gl-sky.lucca .clouds {
+        z-index: 2;
+        opacity: 0.62;
+    }
+    :root[data-time='night'] .gl-sky.lucca .clouds {
+        opacity: 0.32;
+    }
+    @media (max-width: 1440px) {
+        .lucca .clouds {
+            left: calc(50% - 720px);
+            width: 1440px;
+        }
+    }
+    .lucca .clouds path {
+        fill: color-mix(in srgb, var(--hero-bg) 95%, #fff);
+    }
+    .lucca .clouds path + path {
+        fill: color-mix(in srgb, var(--hero-bg) 94%, var(--ridge));
+    }
+    .gl-sky.lucca .glow,
+    .gl-sky.lucca .gl-sun i[data-disc] {
+        filter: url(#bristle);
+    }
+    .gl-sky.lucca .glow path {
+        /* Thin layers, so the sky shows through towards the edge. */
+        fill: var(--ring-1);
+        opacity: 0.17;
+    }
+    .lucca .hill {
+        --base: color-mix(in srgb, var(--ridge) calc(38% + var(--near) * 0.62), var(--air));
+        filter: url(#bristle);
+    }
+    .lucca .hill .base {
+        fill: var(--base);
+    }
+    .lucca .hill [class^='tone'] {
+        fill: none;
+        stroke-linecap: round;
+    }
+    .lucca .hill .tone-0 {
+        stroke: color-mix(in srgb, var(--base) 45%, var(--shade));
+    }
+    .lucca .hill .tone-1 {
+        stroke: color-mix(in srgb, var(--base) 78%, var(--shade));
+    }
+    .lucca .hill .tone-2 {
+        stroke: var(--base);
+    }
+    .lucca .hill .tone-3 {
+        stroke: color-mix(in srgb, var(--base) 72%, var(--lit));
+    }
+    .lucca .hill .tone-4 {
+        stroke: color-mix(in srgb, var(--base) 42%, var(--lit));
+    }
+    .lucca .hill .tree {
+        fill: color-mix(in srgb, var(--ridge) 40%, var(--shade));
+    }
+    .lucca .shore .dab {
+        fill: color-mix(in srgb, var(--parchment) 91%, var(--lit));
+    }
+    .lucca .shore .dab + .dab {
+        fill: color-mix(in srgb, var(--parchment) 82%, var(--lit));
+    }
+    .gl-sky.lucca .gl-sun i:not([data-disc]) {
+        background: none;
+    }
+    .lucca .glow {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        max-width: none;
+        translate: -50% -50%;
+        scale: var(--k, 1);
+        overflow: visible;
+        pointer-events: none;
+    }
+    /* The page itself, rising in front of the hills as the nearest slope. */
+    .lucca .shore {
+        position: absolute;
+        z-index: 3;
+        left: 0;
+        bottom: -1px;
+        display: block;
+        width: 100%;
+        max-width: none;
+        height: 170px;
+        pointer-events: none;
+    }
+    .lucca .shore path {
+        transition: fill 0.9s;
+    }
+    .lucca .shore .land {
+        fill: var(--parchment);
+    }
+    @media (max-width: 820px) {
+        .lucca .shore {
+            height: 130px;
+        }
+    }
+</style>

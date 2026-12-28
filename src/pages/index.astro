@@ -41,7 +41,6 @@ const pageContext: SchemaPageContext = {
         </div>
     </section>
 
-    <p class="gl-note">The newest articles are still hot. The thicker the layer, the longer the read.</p>
     <section aria-label="Recent articles">
         {recent.map((post, i) => <ArticleBand post={post} index={i} total={recent.length} />)}
     </section>

@@ -359,15 +359,17 @@ body:has(.sp-post-hero) .gl-head {
 .gl-land .cliff {
     fill: var(--parchment);
 }
-/* The front page: the Monte Pisano behind Lucca. Hills further away take on more of the sky. */
+/* The front page: the Monte Pisano behind Lucca. LuccaPainting.astro has the paint. */
 .gl-sky.lucca {
     /* Without scripts. LuccaView.astro moves the sun along with the clock. */
     --x: 87%;
-    --y: calc(100% - var(--hills) * 0.53);
+    --y: calc(100% - var(--below) - var(--hills) * 0.53);
+    /* The hills run on below the picture, and the page rises in front of them. */
+    --below: 64px;
     /* A little shorter than the screen, so the newest headline shows below the hills. */
-    --h: clamp(640px, 100svh - 150px, 1080px);
+    --h: clamp(620px, 100svh - 180px, 1080px);
     --hills: calc((var(--h) - 300px) * 0.88);
-    height: var(--h);
+    height: calc(var(--h) + var(--below));
 }
 :root[data-time='evening'] .lucca {
     /* A shade darker than elsewhere, because the halo can lie behind the text here. */
@@ -380,27 +382,28 @@ body:has(.sp-post-hero) .gl-head {
     --haze: #5c2f55;
 }
 .lucca .gl-stars {
-    top: calc(100% - var(--hills) * 0.41 - 640px);
+    top: calc(100% - var(--below) - var(--hills) * 0.41 - 640px);
 }
 .gl-hills {
     position: absolute;
     z-index: 3;
     left: 0;
-    bottom: 0;
+    bottom: var(--below);
     display: block;
+    overflow: visible;
     width: 100%;
     max-width: none;
     height: var(--hills);
     pointer-events: none;
 }
 .lucca ~ .gl-lead {
-    padding-top: 64px;
+    padding-top: 28px;
 }
 .gl-cue {
     position: absolute;
     z-index: 4;
     left: var(--edge);
-    bottom: 22px;
+    bottom: calc(var(--below) + 14px);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -438,17 +441,10 @@ body:has(.sp-post-hero) .gl-head {
         animation: gl-nudge 2.6s ease-in-out infinite;
     }
 }
-.gl-hills path {
-    transition: fill 0.9s;
-}
-.gl-hills .far {
-    fill: color-mix(in srgb, var(--ridge) 62%, var(--haze, var(--hero-bg)));
-}
-.gl-hills .middle {
-    fill: color-mix(in srgb, var(--ridge) 82%, var(--haze, var(--hero-bg)));
-}
-.gl-hills .near {
-    fill: var(--ridge);
+.gl-hills :is(path, rect) {
+    transition:
+        fill 0.9s,
+        stroke 0.9s;
 }
 .gl-sky .top {
     position: relative;
@@ -637,7 +633,7 @@ body:has(.sp-post-hero) .gl-head {
 
 @media (max-width: 820px) {
     .gl-sky.lucca {
-        --h: clamp(600px, 100svh - 110px, 780px);
+        --h: clamp(580px, 100svh - 140px, 780px);
         --hills: min(400px, (var(--h) - 300px) * 0.88);
     }
     /* Zoomed in on the mountains, with Lucca in the middle. */
@@ -701,11 +697,6 @@ body:has(.sp-post-hero) .gl-head {
 .gl-btn:hover {
     background: var(--dusk);
     color: var(--parchment);
-}
-.gl-note {
-    margin: 0;
-    padding: 0 var(--edge) 26px;
-    font-size: 21px;
 }
 .gl-me {
     display: grid;
