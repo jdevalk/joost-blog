@@ -4,13 +4,25 @@ import siteConfig from '../data/site-config';
 import { getPublishedPosts } from '../utils/post-utils';
 import SkyPicker from './SkyPicker.astro';
 
+interface Props {
+    /** Off on the front page, where this link sits right below the articles. */
+    allLink?: boolean;
+}
+const { allLink = true } = Astro.props;
+
 const currentYear = new Date().getFullYear();
 const total = getPublishedPosts(await getCollection('blog')).length;
 ---
 
 <SkyPicker />
 <footer class="gl-foot">
-    <a class="all" href="/blog/">See all {total} articles</a>
+    {
+        allLink && (
+            <a class="all" href="/blog/">
+                See all {total} articles
+            </a>
+        )
+    }
     <div class="gl-foot-cols">
         <p>
             Internet entrepreneur from the Netherlands. Group Head of AI &amp; Growth at Your.Online, investor through Emilia Capital, and founder of Yoast, the

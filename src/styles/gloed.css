@@ -367,9 +367,18 @@ body:has(.sp-post-hero) .gl-head {
     /* The hills run on below the picture, and the page rises in front of them. */
     --below: 64px;
     /* A little shorter than the screen, so the newest headline shows below the hills. */
-    --h: clamp(620px, 100svh - 180px, 1080px);
-    --hills: calc((var(--h) - 300px) * 0.88);
+    --h: clamp(560px, 100svh - 240px, 980px);
+    --hills: calc((var(--h) - 300px) * 0.86);
     height: calc(var(--h) + var(--below));
+}
+@media (min-width: 821px) and (max-width: 2399px) {
+    .gl-sky.lucca .top {
+        padding-top: 100px;
+    }
+}
+.gl-sky.lucca .top p {
+    max-width: 29em;
+    text-wrap: balance;
 }
 :root[data-time='evening'] .lucca {
     /* A shade darker than elsewhere, because the halo can lie behind the text here. */
@@ -633,8 +642,8 @@ body:has(.sp-post-hero) .gl-head {
 
 @media (max-width: 820px) {
     .gl-sky.lucca {
-        --h: clamp(580px, 100svh - 140px, 780px);
-        --hills: min(400px, (var(--h) - 300px) * 0.88);
+        --h: clamp(550px, 100svh - 180px, 740px);
+        --hills: min(400px, (var(--h) - 290px) * 0.88);
     }
     /* Zoomed in on the mountains, with Lucca in the middle. */
     .gl-hills {
@@ -796,6 +805,23 @@ body:has(.sp-post-hero) .gl-head {
 .gl-band span:last-child {
     text-align: right;
 }
+/* The last layer, one shade below the oldest article shown. */
+.gl-all {
+    --b: #260818;
+    --f: #ffe6cf;
+    min-height: 130px;
+}
+.gl-all strong {
+    grid-column: 2;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(26px, 2.75vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
+}
 .gl-band.is-small h3 {
     font-size: clamp(23px, 2vw, 30px);
 }
@@ -847,6 +873,9 @@ body:has(.sp-post-hero) .gl-head {
     .gl-band {
         grid-template-columns: 1fr auto;
         padding-block: 18px;
+    }
+    .gl-all strong {
+        grid-column: auto;
     }
     .gl-band h3 {
         grid-column: 1 / -1;
@@ -924,6 +953,9 @@ body:has(.sp-post-hero) .gl-head {
     grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
     gap: 32px 48px;
     margin: 40px 0 44px;
+}
+.gl-foot-cols:first-child {
+    margin-top: 0;
 }
 .gl-foot-cols p {
     max-width: 30em;

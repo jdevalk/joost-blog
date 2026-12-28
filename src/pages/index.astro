@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import profilePic from '../assets/images/joost-profile.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleBand from '../components/ArticleBand.astro';
+import Footer from '../components/Footer.astro';
 import SchemaGraph from '../components/SchemaGraph.astro';
 import LuccaView from '../components/LuccaView.astro';
 import siteConfig from '../data/site-config';
@@ -29,7 +30,7 @@ const pageContext: SchemaPageContext = {
     <LuccaView>
         <h1>Joost de Valk</h1>
         <p>
-            <span lang="it" data-greeting>Buongiorno!</span> Internet entrepreneur thinking out loud about the open web, websites and AI's effect on it all.
+            <span lang="it" data-greeting>Buongiorno!</span> European internet entrepreneur thinking out loud about the open web, websites and AI's effect on it all.
         </p>
     </LuccaView>
 
@@ -43,11 +44,12 @@ const pageContext: SchemaPageContext = {
 
     <section aria-label="Recent articles">
         {recent.map((post, i) => <ArticleBand post={post} index={i} total={recent.length} />)}
+        <a class="gl-band gl-all" href="/blog/"><strong>See all {posts.length} articles</strong></a>
     </section>
 
     <section class="gl-me">
         <div>
-            <h2>Internet entrepreneur <em>thinking out loud</em></h2>
+            <h2>European internet entrepreneur <em>thinking out loud</em></h2>
             <p>
                 I'm Group Head of AI &amp; Growth at <a href="https://your.online/" target="_blank" rel="noopener noreferrer">Your.Online</a>, leading a team
                 that builds AI tools to help entrepreneurs get online and grow. I invest in digital companies through <a
@@ -66,4 +68,5 @@ const pageContext: SchemaPageContext = {
             <Image src={profilePic} alt="Joost de Valk" width={1000} loading="lazy" decoding="async" />
         </div>
     </section>
+    <Footer slot="footer" allLink={false} />
 </BaseLayout>
