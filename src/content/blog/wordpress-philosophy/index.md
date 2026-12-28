@@ -109,7 +109,9 @@ Hardly any user will ever ask for a better data model, but almost every site wou
 
 The rest can be a plugin. For things that many sites need, that should be a canonical plugin: one that the WordPress community builds and maintains together, outside of core.
 
-WordPress already knows how to do this. In November it released [a community-maintained plugin for sending email through SMTP](https://make.wordpress.org/plugins/2026/11/16/introducing-smtp-a-community-maintained-way-to-send-wordpress-email-reliably/). Core got the part that every plugin can use, a safe place to store passwords and keys, and the feature itself stayed out. This month there was [a proposal](https://make.wordpress.org/plugins/2026/12/21/proposal-a-canonical-plugin-for-multilingual-content/) to build a canonical plugin for multilingual content: test the data model and the APIs in a plugin first, and then see what should move to core.
+WordPress already knows how to do this. In November it released [a community-maintained plugin for sending email through SMTP](https://make.wordpress.org/plugins/2026/11/16/introducing-smtp-a-community-maintained-way-to-send-wordpress-email-reliably/). Core got the part that every plugin can use, a safe place to store passwords and keys, and the feature itself stayed out.
+
+And this month there was [a proposal for a canonical plugin for multilingual content](https://make.wordpress.org/plugins/2026/12/21/proposal-a-canonical-plugin-for-multilingual-content/), which is awesome. It starts with the same two basics I listed above: which language a post is in, and which posts are translations of each other. The plan is to test that in a plugin on real sites, together with the people who make multilingual plugins, and only then see what should move to core. That's how I'd like to see every big feature start.
 
 But in the same release that got that safe storage, core also got `/random/`, while MCP has to wait for 7.3. AI features now [first have to show adoption and practical value](https://make.wordpress.org/core/2026/09/18/roadmap-to-7-2/) before they are considered for core. I think that's a good rule, and it should go for everything.
 
