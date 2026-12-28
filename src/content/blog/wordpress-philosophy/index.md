@@ -44,6 +44,10 @@ WordPress is working on this. It just published [a guide for AI agents](https://
 
 "Out of the box" should also mean that your agent can work with the site once it's there, and that part is not ready. You need to install the [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin, make sure there are useful abilities for it to call, and create an application password by hand. The abilities that core itself has for content, users and settings [can only read](https://make.wordpress.org/core/2026/11/24/core-abilities-for-content-users-and-settings-in-wordpress-7-2/). WordPress' own AI team [says](https://make.wordpress.org/ai/2026/10/28/wordpress-for-the-agentic-web/) this "is not a scalable approach for the broad WordPress user base". They want to fix it in WordPress 7.3, which is [proposed for April](https://make.wordpress.org/core/2026/12/14/2027-majors/). I hope they make it.
 
+When they do, I'd make it part of the famous five-minute install, together with one other question: what is this site for? The installer now asks for a site title, but not whether you're starting a restaurant, a shop or a local news site. With that answer, WordPress could give you the right pages and suggest the right plugins, instead of an empty site. The starting points for that are already in the guide for agents.
+
+Then WordPress asks if you want to connect an agent. If you say yes, it sets up the login for that agent right there, and shows you how to revoke it later. If you say no, it creates nothing, because a login that nobody uses is only a risk. The agent can also read what the site is for, so you don't have to explain it again. Hosts could offer the same steps when they install WordPress for you. That is what an easy setup looks like now: five minutes after you start, your agent can start building.
+
 ## Design for the majority
 
 This one says that most users are not technical, and just want to write without being interrupted. Design for them, and not for the developers.
@@ -85,9 +89,39 @@ The rule behind that promise is that core only gets features that at least 80% o
 
 ### A different 80%
 
-I do think the 80% rule needs an update. It counts features that people see and use. An agent can now write many of those as a small plugin for just your site. What it should not have to write is the foundation: users, permissions, a good data model, [custom fields](/wordpress-custom-fields-in-core/), a safe way for agents to log in. Hardly any user will ever ask for a better data model, but almost every site would benefit from one.
+The 80% rule needs an update, and I think this is the most important change on the whole page. The rule counts features that people see and use. But an agent can now write many of those as a small plugin for just your site. If you want a URL that shows a random post, you can ask for one and have it in minutes.
 
-So I'd change the question from "will 80% of users use this?" to "will 80% of sites build on this?" By that rule, MCP belongs in core, and `/random/` belongs in a plugin. In 7.2 it's the other way around, although MCP is planned for 7.3. AI features now [first have to show adoption and practical value](https://make.wordpress.org/core/2026/09/18/roadmap-to-7-2/) before they are considered for core. I think that's a good rule, and I'd like to see it used for everything else too.
+What an agent should not have to write is the foundation. If every agent invents its own way to store data or check permissions, every site ends up with different code that nobody else maintains or checks. So I'd change the question from "will 80% of users use this?" to "will 80% of sites build on this?"
+
+### What belongs in core
+
+By that rule, core should be very good at a short list of things:
+
+- a good data model, including [custom fields](/wordpress-custom-fields-in-core/);
+- users and permissions, for people and for agents;
+- a safe way for agents to log in and do their work, so MCP too;
+- secure, stable APIs for all of the above;
+- the basics of multilingual content: which language a post is in, and which posts are translations of each other.
+
+Hardly any user will ever ask for a better data model, but almost every site would benefit from one. The last item won't be used by 80% of sites. But plugins, themes and agents all need to agree on how it works, and that only happens if WordPress decides it. I [said the same](/wordpress-roadmap/) about multilingual before.
+
+### What belongs in a plugin
+
+The rest can be a plugin. For things that many sites need, that should be a canonical plugin: one that the WordPress community builds and maintains together, outside of core.
+
+WordPress already knows how to do this. In November it released [a community-maintained plugin for sending email through SMTP](https://make.wordpress.org/plugins/2026/11/16/introducing-smtp-a-community-maintained-way-to-send-wordpress-email-reliably/). Core got the part that every plugin can use, a safe place to store passwords and keys, and the feature itself stayed out. This month there was [a proposal](https://make.wordpress.org/plugins/2026/12/21/proposal-a-canonical-plugin-for-multilingual-content/) to build a canonical plugin for multilingual content: test the data model and the APIs in a plugin first, and then see what should move to core.
+
+But in the same release that got that safe storage, core also got `/random/`, while MCP has to wait for 7.3. AI features now [first have to show adoption and practical value](https://make.wordpress.org/core/2026/09/18/roadmap-to-7-2/) before they are considered for core. I think that's a good rule, and it should go for everything.
+
+### What should leave core
+
+A lean core also means taking things out. I'd start with `/random/` and posting by email, and then go through the rest of core with the same question.
+
+Often, that doesn't have to break sites. WordPress did this before with the Link Manager, the old tool for keeping a list of links. Since version 3.5 it's off by default, sites that used it kept it, and there is [a plugin](https://wordpress.org/plugins/link-manager/) for everybody else who wants it. That was in 2012. I'd like to see it happen in every major release.
+
+Sometimes it will break things, and then it can still be the right decision. XML-RPC should leave core too. It's the old way for other software to talk to your site, from long before the REST API. It's on by default, and attackers like to use it to guess passwords. WordPress' own [security handbook](https://developer.wordpress.org/advanced-administration/security/brute-force/) says to disable it if you don't use it. Most site owners will never read that, so WordPress should make that decision for them.
+
+This does drop backward compatibility. Some older apps and tools will stop working, and [Jetpack still depends on it](https://jetpack.com/support/getting-started-with-jetpack/known-issues/). So announce it well ahead, and move it to a plugin for the sites that need it. All other sites then have one less thing that can be attacked.
 
 ## Striving for simplicity
 
@@ -103,7 +137,7 @@ The hard parts are already there. I would start with new sites, like core did, a
 
 WordPress already gives this advice, just not to you. [Its guide for agents](https://github.com/WordPress/agent-guide/blob/trunk/guide/core/choose-wordpress.md) says to turn on automatic plugin updates on every site they build. If that's right for every site an agent builds, it should be the default for everybody.
 
-Making the rest simpler is harder, because WordPress adds new ways to do something and rarely removes the old one. There is a good reason for that. Backward compatibility is why sites from ten years ago still work, and I don't want to lose it. But it does mean that every release has more to learn than the one before, for people and for agents.
+Making the rest simpler is harder, because WordPress adds new ways to do something and rarely removes the old one. There is a good reason for that. Backward compatibility is why sites from ten years ago still work, and I wouldn't give it up without a good reason, like security. But it does mean that every release has more to learn than the one before, for people and for agents.
 
 ## Deadlines are not arbitrary
 
@@ -120,6 +154,8 @@ Apart from 7.0, WordPress does fairly well here. In 2025 there were only two maj
 Only about 1% of people online create the content that everybody else reads. So the people who complain on forums are not your average user, and you shouldn't build for them alone. WordPress says it talks to the quiet users at WordCamps instead.
 
 I only half agree with this one now. The loud people are still not the average user. But you can't afford to ignore them anymore, because AI learned from what they wrote. For years, developers wrote that WordPress was bad, and we shrugged because our users didn't read it. Now [their agents repeat it](/agents-dont-pick-wordpress/). The 1% trained the thing that the other 99% asks for advice.
+
+They also don't only speak for themselves. For every person who complains loudly, there are others who have the same problem and say nothing. They just get annoyed, or they leave. So a loud complaint may not tell you what the majority wants, but it's often a good sign that something is wrong.
 
 I also don't believe the WordCamp part. Most people you meet at a WordCamp work with WordPress for a living, so they are a vocal minority too. You will rarely meet the editor of a small publication there, or somebody who runs a shop. You certainly won't meet the people who asked an AI for a website and never heard the word WordPress. If you want to know what they need, you have to go and look for them.
 
@@ -140,7 +176,7 @@ Does WordPress live up to its own bill of rights? For the software, yes. The plu
 Most of the page still holds up, even though it was written long before AI. I would change four things:
 
 1. Say who WordPress is for, like the guide for agents does, and that agents are users too.
-2. Make the 80% rule about what sites are built on, and not about which features people use.
+2. Make the 80% rule about what sites are built on, and not about which features people use. Move the rest to plugins.
 3. Add security, because the page doesn't mention it at all.
 4. Extend the bill of rights to WordPress.org, so that it covers how you get your updates too.
 
