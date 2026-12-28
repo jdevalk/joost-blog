@@ -115,7 +115,7 @@ But in the same release that got that safe storage, core also got `/random/`, wh
 
 ### What should leave core
 
-A lean core also means taking things out. I'd start with `/random/` and posting by email, and then go through the rest of core with the same question.
+A lean core also means taking things out. I'd go through all of core and ask of every feature: do 80% of sites build on this? If they don't, and it isn't something that plugins need to agree on, it can go. I'd start with `/random/` and posting by email.
 
 Often, that doesn't have to break sites. WordPress did this before with the Link Manager, the old tool for keeping a list of links. Since version 3.5 it's off by default, sites that used it kept it, and there is [a plugin](https://wordpress.org/plugins/link-manager/) for everybody else who wants it. That was in 2012. I'd like to see it happen in every major release.
 
