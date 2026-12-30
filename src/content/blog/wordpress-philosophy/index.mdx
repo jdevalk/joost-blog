@@ -97,17 +97,17 @@ Every option you give a user is a decision you force them to make. If they don't
 
 ### The power of defaults
 
-And most people never change a setting at all, so whatever you pick as the default is what they get. I gave a talk about that at WordCamp Europe in 2014, called [The Devastating Power of Defaults](/videos/joost-de-valk-the-devastating-power-of-defaults/). In our own SEO plugin, a feature that was on by default was on for about 82% of sites. A similar feature that was off by default was hardly used. I said then that your software is only as good as the defaults that it ships with, and I stand by that today.
+Most people never change a setting at all, so whatever you pick as the default is what they get. I gave a talk about that at WordCamp Europe in 2014, called [The Devastating Power of Defaults](/videos/joost-de-valk-the-devastating-power-of-defaults/). In our own SEO plugin, a feature that was on by default was on for about 82% of sites. A similar feature that was off by default was hardly used. I said then that your software is only as good as the defaults that it ships with, and I stand by that today.
 
 ### Too many options for agents
 
 Agents have trouble with too many options as well. There are classic themes and block themes, patterns, block styles, `theme.json` and custom CSS, and often you can solve the same problem in several of them. A developer learns over the years which one to use. An agent has to work it out again for every site, unless somebody decides for it. The new guide does that: it tells agents to use a block theme. WordPress itself should do that more often.
 
-A setting that confuses a site owner can be fine for an agent, as long as the agent can find it and change it. So you can take many options out of the interface and still offer them through an API.
+A setting that confuses a site owner can be fine for an agent, as long as the agent can find it and change it. So you can take many options out of the interface and still offer them through an API. WordPress isn't there yet: core's new ability for settings can read some settings, but not change them.
 
 ### Options that should go
 
-WordPress isn't there yet. Core's new ability for settings can read some of them, but not change them. The interface, meanwhile, still has options that hardly anybody needs. In 7.2, the Writing settings let you enter a POP3 mail server, so you can publish posts by sending an email to a secret address:
+WordPress still has options that hardly anybody needs. In 7.2, the Writing settings let you enter a POP3 mail server, so you can publish posts by sending an email to a secret address:
 
 ![The Post via email section of the Writing settings in WordPress 7.2, with fields for a mail server, port, login name, password and default category.](./images/settings-post-via-email.webp)
 
@@ -183,7 +183,7 @@ WordPress already knows how to do this. In November it released [a community-mai
 
 And this month there was [a proposal for a canonical plugin for multilingual content](https://make.wordpress.org/plugins/2026/12/21/proposal-a-canonical-plugin-for-multilingual-content/), which is awesome. It starts with the same two basics I listed above: which language a post is in, and which posts are translations of each other. The plan is to test that in a plugin on real sites, together with the people who make multilingual plugins, and only then see what should move to core. That's how I'd like to see every big feature start.
 
-But in the same release that got that safe storage, core also got `/random/`, while MCP has to wait for 7.3. AI features now [first have to show adoption and practical value](https://make.wordpress.org/core/2026/09/18/roadmap-to-7-2/) before they are considered for core. That rule should go for every feature.
+But WordPress doesn't do this for every feature yet. Version 7.2 added the safe place to store passwords and keys, but it also added `/random/` to core, while MCP has to wait for 7.3. AI features now [first have to show adoption and practical value](https://make.wordpress.org/core/2026/09/18/roadmap-to-7-2/) before they are considered for core. That rule should go for every feature.
 
 ### What should leave core
 
@@ -234,7 +234,7 @@ The page uses updates as its example, and there WordPress deserves a lot of cred
 
 ### Auto-update plugins and themes by default
 
-Yet upkeep is still what people hold against WordPress, and agents do too. In the test I mentioned earlier, agents brought up security or updates on 132 of the 193 sites when they had to explain why they didn't use WordPress. Core is not where most of the risk is. According to Patchstack, [91% of the new vulnerabilities in 2025](https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/) were in plugins. The ones that attackers go for most are typically exploited about five hours after they become public. Hardly any site owner updates that fast by hand. (I'm on Patchstack's board, and we're an investor in it.)
+Upkeep is still what people hold against WordPress, and agents do too. In the test I mentioned earlier, agents brought up security or updates on 132 of the 193 sites when they had to explain why they didn't use WordPress. Core is not where most of the risk is. According to Patchstack, [91% of the new vulnerabilities in 2025](https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/) were in plugins. The ones that attackers go for most are typically exploited about five hours after they become public. Hardly any site owner updates that fast by hand. (I'm on Patchstack's board, and we're an investor in it.)
 
 So I would turn on automatic updates for plugins and themes by default. Core already updates itself on new sites, but for plugins and themes you still have to switch it on yourself. That made sense when a bad update could take your site down and nobody would notice. But WordPress now goes back to the old version if an automatic plugin update causes a fatal error. And since September, WordPress.org [checks every plugin release for security problems](https://make.wordpress.org/plugins/2026/09/09/automated-security-review-for-plugin-releases/) before it sends it out, and blocks the risky ones.
 
@@ -246,7 +246,7 @@ WordPress' own [guide for agents](https://github.com/WordPress/agent-guide/blob/
 
 ### The price of backward compatibility
 
-Making the rest simpler is harder, because WordPress adds new ways to do something and rarely removes the old one. There is a good reason for that. Backward compatibility is why sites from ten years ago still work, and I wouldn't give it up without a good reason, like security. But it does mean that every release has more to learn than the one before, for people and for agents.
+It's hard to make WordPress simpler, because it adds new ways to do something and rarely removes the old one. There is a good reason for that. Backward compatibility is why sites from ten years ago still work, and I wouldn't give it up without a good reason, like security. But it does mean that every release has more to learn than the one before, for people and for agents.
 
 ## Deadlines are not arbitrary
 
