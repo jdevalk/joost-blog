@@ -34,7 +34,10 @@ export const GET = createMarkdownEndpoint<Entry>({
         const body = rawBody
             .replace(/^import .+$/gm, '')
             .replace(/<Aside>([\s\S]*?)<\/Aside>/g, (_, c: string) => `\n> **Aside:** ${c.trim()}\n`)
-            .replace(/<(StackedBars|LineGraph) caption="([^"]*)"[^>]*>([\s\S]*?)<\/\1>/g, (_, _tag: string, c: string, t: string) => `${c}:\n\n${t.trim()}`)
+            .replace(
+                /<(StackedBars|LineGraph|ThreeWays) caption="([^"]*)"[^>]*>([\s\S]*?)<\/\1>/g,
+                (_, _tag: string, c: string, t: string) => `${c}:\n\n${t.trim()}`
+            )
             .replace(/\n{3,}/g, '\n\n')
             .trim();
         return {

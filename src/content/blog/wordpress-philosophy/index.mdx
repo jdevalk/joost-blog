@@ -17,22 +17,25 @@ password: philosophy-ec8464fb
 toc: true
 ---
 
+import LineGraph from '../../../components/LineGraph.astro';
+import ThreeWays from '../../../components/ThreeWays.astro';
+
 WordPress already has a good plan for the age of AI. It's on a page that has been there for years: [its philosophy](https://wordpress.org/about/philosophy/), eight principles that explain how the software should be designed. I went through all eight, and most of them are still right. If WordPress follows them again, with a leaner core that makes more decisions for you, I think it can be the best choice for a publication, a shop or a membership site.
+
+In short, this is what they say:
+
+- [Out of the box](#out-of-the-box): WordPress should work within five minutes, with almost no setup.
+- [Design for the majority](#design-for-the-majority): build for people who aren't technical and just want to write.
+- [Decisions, not options](#decisions-not-options): make good choices for your users, so they don't have to.
+- [Clean, lean, and mean](#clean-lean-and-mean): only put something in core if at least 80% of users want it.
+- [Striving for simplicity](#striving-for-simplicity): every release should be easier to use than the last.
+- [Deadlines are not arbitrary](#deadlines-are-not-arbitrary): release on time, and leave out what isn't ready.
+- [The vocal minority](#the-vocal-minority): don't only listen to the people who are loud online.
+- [Our bill of rights](#our-bill-of-rights): the GPL gives everybody the freedom to use, change and share WordPress.
 
 The principles were written for a world where a person installs WordPress, clicks through the admin and writes a post. In that world, they worked incredibly well. They helped a small blogging tool grow into the software behind [more than a third of all websites](/elementor-stopped-carrying-wordpress/).
 
 But that world is changing. [Agents don't pick WordPress](/agents-dont-pick-wordpress/), and [only 22% of new sites](/share-of-new/) run it. So I asked two questions about each principle. Is this still the right call, now that we have AI? And does WordPress follow it?
-
-| Philosophy                  | Still right?                 | Does WordPress follow it?            |
-| --------------------------- | ---------------------------- | ------------------------------------ |
-| Out of the box              | Yes, and the bar is higher   | For people, yes. For agents, not yet |
-| Design for the majority     | Yes, but it's a new majority | Not consistently                     |
-| Decisions, not options      | Yes                          | No                                   |
-| Clean, lean, and mean       | Yes, with a different 80%    | No                                   |
-| Striving for simplicity     | Yes, and for the code too    | For updates, yes. Otherwise no       |
-| Deadlines are not arbitrary | Yes                          | Mostly                               |
-| The vocal minority          | Only half                    | No                                   |
-| Our bill of rights          | More than ever               | In the license, not on .org          |
 
 ## Out of the box
 
@@ -48,13 +51,25 @@ WordPress is working on this. It just published [a guide for AI agents](https://
 
 "Out of the box" should also mean that your agent can work with the site once it's there, and that part is not ready. You need to install the [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin, make sure there are useful abilities for it to call, and create an application password by hand. The abilities that core itself has for content, users and settings [can only read](https://make.wordpress.org/core/2026/11/24/core-abilities-for-content-users-and-settings-in-wordpress-7-2/). WordPress' own AI team [says](https://make.wordpress.org/ai/2026/10/28/wordpress-for-the-agentic-web/) this "is not a scalable approach for the broad WordPress user base". They want to fix it in WordPress 7.3, which is [proposed for April](https://make.wordpress.org/core/2026/12/14/2027-majors/). I hope they make it.
 
-At [Your.Online](/progress-planner-joins-your-online/) we already do this. We built our own AI connector on top of that same MCP Adapter, and we're shipping it to customers on a few of our hosting brands, and soon more. You connect your AI tool by logging in using OAuth: you log in to your own site and approve the tool, and you never have to create or copy an application password. The agent can then change things too, and not only read them, but never more than your own account is allowed to do. There's a log of what it did, and you can pause its access. I'd rather see all of that in core, so that it doesn't depend on who your host is.
+At [Your.Online](/progress-planner-joins-your-online/) we already do this. We built our own AI connector on top of that same MCP Adapter, and we're shipping it to customers on a few of our hosting brands, and soon more. You connect your AI tool using OAuth: you log in with your hosting account details and approve the tool, and you never have to create or copy an application password. The agent can then change things too, and not only read them, but never more than your own account is allowed to do. There's a log of what it did, and you can pause its access. I'd rather see all of that in core, so that it doesn't depend on who your host is.
 
 ### A new five-minute install
 
 When core lets you connect an agent that easily, I'd make it part of the famous five-minute install, together with one other question: what is this site for? The installer now asks for a site title, but not whether you're starting a restaurant, a shop or a local news site. With that answer, WordPress could give you the right pages and suggest the right plugins, instead of an empty site. The starting points for that are already in the guide for agents. I asked for a question like this [back in 2014](/videos/joost-de-valk-the-devastating-power-of-defaults/), and I think we need it even more now.
 
-Then WordPress should ask if you want to connect an agent. If you say yes, it should set up the login for that agent right there, and show you how to revoke it later. The agent could then also read what the site is for, so you don't have to explain it again. Hosts could offer the same steps when they install WordPress for you. Then your agent can start building five minutes after you do.
+This is what WordPress 7.2 asks you today:
+
+![The WordPress 7.2 installer. It asks for a site title, username, password, email address and search engine visibility.](./images/install-now.webp)
+
+And this is what it could ask you instead, in a mockup:
+
+![Mockup of a new first install step. It asks what the site is for, with News site selected, and lists the pages, sections and plugins WordPress would set up or suggest.](./images/install-mockup-site.webp)
+
+This would also rid us of the stupid "Sample Page" and "Hello world!" post that every new site starts with. Tons of people forget to delete them, as [Google's results](https://www.google.com/search?q=%22Welcome+to+WordPress.+This+is+your+first+post%22) show. If WordPress knows what your site is for, it can start you with pages you'll really use.
+
+Then WordPress should ask if you want to connect an agent. If you say yes, it should set up the login for that agent right there, and show you how to revoke it later. The agent could then also read what the site is for, so you don't have to explain it again. Hosts could offer the same steps when they install WordPress for you. Then your agent can start building five minutes after you do. In a mockup, that step could look like this:
+
+![Mockup of a last install step. It asks if you want to connect an AI agent, gives you an address to copy, and says where you can revoke its access.](./images/install-mockup-agent.webp)
 
 ## Design for the majority
 
@@ -90,22 +105,53 @@ A setting that confuses a site owner can be fine for an agent, as long as the ag
 
 ### Options that should go
 
-WordPress isn't there yet. Core's new ability for settings can read some of them, but not change them. The interface, meanwhile, still has options that hardly anybody needs. In 7.2, the Writing settings let you enter a POP3 mail server, so you can publish posts by sending an email to a secret address.
+WordPress isn't there yet. Core's new ability for settings can read some of them, but not change them. The interface, meanwhile, still has options that hardly anybody needs. In 7.2, the Writing settings let you enter a POP3 mail server, so you can publish posts by sending an email to a secret address:
 
-And new options are still being added. WordPress 7.2 introduced `/random/`, a URL that sends visitors to a random post. It's on by default, and it [came with its own field](https://make.wordpress.org/core/2026/11/05/your-content-is-going-to-get-more-random/) on the Permalinks screen, so you can change the word "random" in the URL. I can't think of a better example of an option that should have been a decision. Or really, if you follow the next principle, something that should not be there at all.
+![The Post via email section of the Writing settings in WordPress 7.2, with fields for a mail server, port, login name, password and default category.](./images/settings-post-via-email.webp)
+
+And new options are still being added. WordPress 7.2 introduced `/random/`, a URL that sends visitors to a random post. It's on by default, and it [came with its own field](https://make.wordpress.org/core/2026/11/05/your-content-is-going-to-get-more-random/) on the Permalinks screen, so you can change the word "random" in the URL:
+
+![The optional fields on the Permalinks screen in WordPress 7.2: category base, tag base and the new random base.](./images/settings-random-base.webp)
+
+No normal user will understand what a "Random base" is, and there is no explanation on the page. The text above the fields only talks about categories and tags.
+
+I can't think of a better example of an option that should have been a decision. Or really, if you follow the next principle, something that should not be there at all.
 
 ## Clean, lean, and mean
 
-This is the size of the WordPress download:
+This is the size of the WordPress download, from version 5.0 in December 2018 to version 7.2 this month:
 
-| Version | Released      | Download |
-| ------- | ------------- | -------: |
-| 5.0     | December 2018 |  11.4 MB |
-| 6.0     | May 2022      |  22.8 MB |
-| 7.0     | May 2026      |  31.5 MB |
-| 7.2     | December 2026 |  44.1 MB |
+<LineGraph caption="Download size of every major WordPress release" unit=" MB">
 
-It grew by 40% in the last seven months alone. Download size is not the same as speed. A lot of this is JavaScript for the editor and for processing images in the browser, and your visitors don't load that. Still, this is the project that promises to always stay lean.
+| Version | Download |
+| ------- | -------: |
+| 5.0     |  11.4 MB |
+| 5.1     |  11.5 MB |
+| 5.2     |  12.1 MB |
+| 5.3     |  13.3 MB |
+| 5.4     |  13.2 MB |
+| 5.5     |  14.0 MB |
+| 5.6     |  16.5 MB |
+| 5.7     |  16.9 MB |
+| 5.8     |  16.5 MB |
+| 5.9     |  20.7 MB |
+| 6.0     |  22.8 MB |
+| 6.1     |  24.4 MB |
+| 6.2     |  24.5 MB |
+| 6.3     |  24.9 MB |
+| 6.4     |  26.0 MB |
+| 6.5     |  26.2 MB |
+| 6.6     |  26.1 MB |
+| 6.7     |  28.6 MB |
+| 6.8     |  28.6 MB |
+| 6.9     |  28.7 MB |
+| 7.0     |  31.5 MB |
+| 7.1     |  37.2 MB |
+| 7.2     |  44.1 MB |
+
+</LineGraph>
+
+It grew by 40% in the last seven months alone. Download size is not the same as speed. A lot of this is JavaScript for the editor and for processing images in the browser, and your visitors don't load that. But it does mean that every site gets more code that could have security issues. And this is the project that promises to always stay lean.
 
 The rule behind that promise is that core only gets features that at least 80% of users will appreciate. Plugins do the rest. The page even gives a test: if most users want to turn a new feature off right away, WordPress got it wrong. The block editor became the default in December 2018. Eight years later, [Classic Editor](https://wordpress.org/plugins/classic-editor/), the plugin that turns it off, has more than 8 million active installs. That is not a majority of all WordPress sites, but I don't know of any other feature that so many people installed a plugin to get rid of.
 
@@ -146,6 +192,34 @@ Often, that doesn't have to break sites. WordPress did this before with the Link
 XML-RPC should leave core too. It's the old way for other software to talk to your site, from long before the REST API. It's on by default, and attackers like to use it to guess passwords. WordPress' own [security handbook](https://developer.wordpress.org/advanced-administration/security/brute-force/) says to disable it if you don't use it. Most site owners will never read that, so WordPress should make that decision for them.
 
 Some sites do still need it. [Jetpack depends on it](https://jetpack.com/support/getting-started-with-jetpack/known-issues/), for example, and so do some older apps. But WordPress can plan for that. In one release, it starts to measure on each site whether XML-RPC is used successfully. That has to be about successful use, because attackers try it all the time. In the next release, XML-RPC leaves core. Sites that really used it get a plugin that keeps it working, and for all the others nothing changes.
+
+So this is how I'd divide it:
+
+<ThreeWays caption="Where should a feature go?">
+
+- In core
+
+  80% of sites build on it, or plugins need to agree on it.
+  - Data model, with custom fields
+  - Users and permissions
+  - Login and MCP for agents
+  - Secure, stable APIs
+  - Basics of multilingual content
+
+- In a canonical plugin
+
+  Many sites need it.
+  - Sending email through SMTP
+  - The rest of multilingual
+
+- Out of core
+
+  Neither of those.
+  - `/random/`
+  - Posting by email
+  - XML-RPC
+
+</ThreeWays>
 
 ## Striving for simplicity
 
@@ -199,7 +273,22 @@ AI makes these freedoms worth much more. Everybody was always allowed to change 
 
 The protection behind those freedoms is getting weaker, though. The GPL works because of copyright, and [AI is eroding that](/rise-architect/). I don't think WordPress has an answer to it yet.
 
-Does WordPress live up to its own bill of rights? For the software, yes. The plugins and themes on WordPress.org are GPL too. But the license doesn't give you a right to the service that delivers them, and to their updates. In 2024, WP Engine was cut off from it, and the listing of its plugin Advanced Custom Fields was taken over. It took [a judge](https://webhosting.today/2026/09/29/automattic-is-not-an-owner-of-the-wordpress-marks-it-asserted-in-court-a-judge-rules/) to reverse both for now, and the trial is planned for October 2027. None of that violated the GPL, which is why I think a license [is not enough](/who-can-cut-you-off/).
+Does WordPress live up to its own bill of rights? For the software, yes. The plugins and themes on WordPress.org are GPL too. But the license doesn't give you a right to the service that delivers them, and to their updates. That's why I think a license [is not enough](/who-can-cut-you-off/).
+
+## All eight in one table
+
+So this is where all eight stand, now that we have AI:
+
+| Philosophy                                                  | Still right?                 | Does WordPress follow it?            |
+| ----------------------------------------------------------- | ---------------------------- | ------------------------------------ |
+| [Out of the box](#out-of-the-box)                           | Yes, and the bar is higher   | For people, yes. For agents, not yet |
+| [Design for the majority](#design-for-the-majority)         | Yes, but it's a new majority | Not consistently                     |
+| [Decisions, not options](#decisions-not-options)            | Yes                          | No                                   |
+| [Clean, lean, and mean](#clean-lean-and-mean)               | Yes, with a different 80%    | No                                   |
+| [Striving for simplicity](#striving-for-simplicity)         | Yes, and for the code too    | For updates, yes. Otherwise no       |
+| [Deadlines are not arbitrary](#deadlines-are-not-arbitrary) | Yes                          | Mostly                               |
+| [The vocal minority](#the-vocal-minority)                   | Only half                    | No                                   |
+| [Our bill of rights](#our-bill-of-rights)                   | More than ever               | In the license, not on .org          |
 
 ## What I would change on the page
 

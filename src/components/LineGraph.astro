@@ -10,9 +10,11 @@ interface Props {
     caption: string;
     /** Row label to mark with a dashed line, such as the month two lines cross. */
     mark?: string;
+    /** What the numbers on the axis are in. */
+    unit?: string;
 }
 
-const { caption, mark } = Astro.props;
+const { caption, mark, unit = '%' } = Astro.props;
 const tableHtml = await Astro.slots.render('default');
 
 const cells = (html: string) => [...html.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '').trim());
@@ -44,8 +46,13 @@ if (mark && markRow === -1) throw new Error(`LineGraph "${caption}" has no row c
 
 <figure class="line-graph">
     <figcaption>{caption}</figcaption>
-    <div class="plot" role="img" aria-label={`${caption}. The numbers are in the table below the graph.`}>
-        {grid.map((v) => <div class="grid" data-text={`${v}%`} style={`top: ${y(v)}%`} />)}
+    <div
+        class="plot"
+        style={unit === '%' ? undefined : 'margin-left: 60px'}
+        role="img"
+        aria-label={`${caption}. The numbers are in the table below the graph.`}
+    >
+        {grid.map((v) => <div class="grid" data-text={`${v}${unit}`} style={`top: ${y(v)}%`} />)}
         {mark && <div class="mark" data-text={mark} style={`left: ${x(markRow)}%`} />}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {lines.map((line, i) => <polyline class={`line-${i}`} points={line.points} />)}
