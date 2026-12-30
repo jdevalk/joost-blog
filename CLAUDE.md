@@ -46,6 +46,8 @@ Append `?password=XXX` to the URL once. The reader's browser stores the cookie f
 
 - Posts with `draft: true` but no `password` still build and are reachable by URL — they're just excluded from the sitemap, RSS feed, and listing pages (filter in `astro.config.mjs`). Unlisted, not locked. Add a `password:` only when you want the page gated.
 - The cookie is scoped to the slug's path, so sharing one draft doesn't unlock another.
+- The middleware returns a 404 for `/_draft-slugs.json` itself, because it holds the passwords, and normalizes paths before checking them, so an encoded URL can't skip the gate.
+- Drafts are left out of the Pagefind site search index: `src/pages/[slug].astro` only sets `data-pagefind-body` on published posts.
 - `_draft-slugs.json` is regenerated on every build, so the production mapping always matches what's currently in `draft+password` state.
 
 ## Package manager

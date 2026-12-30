@@ -1265,16 +1265,6 @@ body:has(.gl-bar) {
     font-weight: 700;
     scroll-margin-top: calc(var(--sp-header-h) + 24px);
 }
-/* List bullets are small suns */
-.sp-prose ul > li::before {
-    content: '';
-    top: 0.52em;
-    left: 2px;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: var(--dusk);
-}
 .sp-prose blockquote {
     max-width: none;
     margin: 56px 0;

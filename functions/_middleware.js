@@ -119,11 +119,32 @@ async function withMarkdownCanonical(context, url) {
 	return wrapped;
 }
 
+// Static assets decode percent-encoding and collapse slashes, so compare the
+// same normalized form here. Otherwise `/my%2Ddraft/` skips the password check.
+function normalizePath(pathname) {
+	let path = pathname;
+	try {
+		path = decodeURIComponent(pathname);
+	} catch {
+		// Malformed encoding: fall back to the raw path.
+	}
+	return path
+		.split('/')
+		.filter(Boolean)
+		.join('/')
+		.replace(/(^|\/)index(\.html)?$/, '');
+}
+
 export async function onRequest(context) {
 	logBotIfApplicable(context);
 
 	const url = new URL(context.request.url);
-	const slug = url.pathname.replace(/^\/|\/$/g, '');
+	const slug = normalizePath(url.pathname);
+
+	// Holds the draft passwords. Only this function may read it, through ASSETS.
+	if (slug.toLowerCase() === '_draft-slugs.json') {
+		return new Response('Not found', { status: 404 });
+	}
 
 	// Only check blog-post-like paths (no dots, no nested paths with known prefixes)
 	if (!slug || slug.includes('.') || slug.startsWith('api/') || slug.startsWith('_ask/')) {
@@ -156,7 +177,7 @@ export async function onRequest(context) {
 		return new Response(null, {
 			status: 302,
 			headers: {
-				'Location': url.pathname,
+				'Location': `/${slug}/`,
 				'Set-Cookie': `${cookieName}=${password}; Path=/${slug}; HttpOnly; Secure; SameSite=Lax; Max-Age=86400`
 			}
 		});

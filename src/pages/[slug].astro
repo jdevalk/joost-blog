@@ -106,7 +106,7 @@ const primaryCategory = blogData?.categories?.[0] ?? null;
     <SchemaGraph pageContext={pageContext} />
     <div class="sp-root sp-blocks sp-post sp-article">
 
-        <section class="sp-post-hero" data-pagefind-body>
+        <section class="sp-post-hero" data-pagefind-body={blogData!.draft ? undefined : true}>
             <div class="sp-section-inner">
             <nav class="sp-post-crumbs" aria-label="Breadcrumb">
                 <a href="/">Home</a>
@@ -136,7 +136,7 @@ const primaryCategory = blogData?.categories?.[0] ?? null;
             </div>
         </section>
 
-        <section class="sp-post-body" data-pagefind-body>
+        <section class="sp-post-body" data-pagefind-body={blogData!.draft ? undefined : true}>
             <div class:list={['sp-post-grid', { 'sp-no-toc': !hasToc }]}>
 
                 {hasToc && <TableOfContents headings={headings} />}
