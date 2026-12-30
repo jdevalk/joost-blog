@@ -22,7 +22,12 @@ import siteConfig from '../data/site-config';
             }
         </nav>
         <div class="sp-header-right">
-            <button class="sp-search" data-open-search aria-label="Search (⌘K)"> ⌕&nbsp;&nbsp;search the archive </button>
+            <button class="sp-search" data-open-search aria-label="Search (⌘K)">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path>
+                </svg>
+                search the archive
+            </button>
             <button class="sp-hamburger" id="sp-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="sp-nav">
                 <span></span><span></span><span></span>
             </button>
