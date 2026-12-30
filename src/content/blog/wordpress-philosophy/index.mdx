@@ -53,6 +53,8 @@ WordPress is working on this. It just published [a guide for AI agents](https://
 
 At [Your.Online](/progress-planner-joins-your-online/) we already do this. We built our own AI connector on top of that same MCP Adapter, and we're shipping it to customers on a few of our hosting brands, and soon more. You connect your AI tool using OAuth: you log in with your hosting account details and approve the tool, and you never have to create or copy an application password. The agent can then change things too, and not only read them, but never more than your own account is allowed to do. There's a log of what it did, and you can pause its access. I'd rather see all of that in core, so that it doesn't depend on who your host is.
 
+WordPress should also ship with a skill: instructions that teach an agent how to work with WordPress. That skill should be part of the MCP server too, so that every agent that connects to your site gets it right away.
+
 ### A new five-minute install
 
 When core lets you connect an agent that easily, I'd make it part of the famous five-minute install, together with one other question: what is this site for? The installer now asks for a site title, but not whether you're starting a restaurant, a shop or a local news site. With that answer, WordPress could give you the right pages and suggest the right plugins, instead of an empty site. The starting points for that are already in the guide for agents. I asked for a question like this [back in 2014](/videos/joost-de-valk-the-devastating-power-of-defaults/), and I think we need it even more now.
@@ -81,9 +83,9 @@ I agree with not designing for developers. But I think the majority is a differe
 
 Those are the people WordPress should design for. Agents will do some of the work on their sites, so agents are users too.
 
-### Who WordPress is for
+### What WordPress is for
 
-WordPress is clearest about who it's for in the new guide for agents. It says to choose WordPress when people need to edit the content, when you need accounts, or when you sell something. It even tells agents when something else may fit better, like for a single static page. That's the kind of choice I mean.
+WordPress is clearest about what it's for in the new guide for agents. It says to choose WordPress when people need to edit the content, when you need accounts, or when you sell something. It even tells agents when something else may fit better, like for a single static page. That's the kind of choice I mean.
 
 But the software and the philosophy page don't make that choice yet. Take real-time collaboration, the feature that lets several people edit a post together. In April [I wrote](/wordpress-refactor-not-redecorate/) that most sites would never use it, and I still think so. It's a nice to have, but only if WordPress can do it cheaply for everyone. Right now, it's the wrong problem to solve: a better data model would help every site, and that work is still waiting.
 
@@ -193,7 +195,7 @@ XML-RPC should leave core too. It's the old way for other software to talk to yo
 
 Some sites do still need it. [Jetpack depends on it](https://jetpack.com/support/getting-started-with-jetpack/known-issues/), for example, and so do some older apps. But WordPress can plan for that. In one release, it starts to measure on each site whether XML-RPC is used successfully. That has to be about successful use, because attackers try it all the time. In the next release, XML-RPC leaves core. Sites that really used it get a plugin that keeps it working, and for all the others nothing changes.
 
-Hello Dolly should leave core too. It's the small plugin that comes with every WordPress install and shows a line from the song in your admin. But I'd keep it in the skill that we should ship with WordPress, the instructions that teach an agent how to work with it. There, it can be the example of a minimal plugin. That's true to our roots, but for the current age.
+Hello Dolly should leave core too. It's the small plugin that comes with every WordPress install and shows a line from the song in your admin. But I'd keep it in the skill that we should ship with WordPress. There, it can be the example of a minimal plugin. That's true to our roots, but for the current age.
 
 So this is how I'd divide it:
 
@@ -232,7 +234,7 @@ The page uses updates as its example, and there WordPress deserves a lot of cred
 
 ### Auto-update plugins and themes by default
 
-Yet upkeep is still what people hold against WordPress, and agents do too. In the test I mentioned earlier, agents brought up security or updates on 132 of the 193 sites when they had to explain why they didn't use WordPress. Core is not where the risk is. According to Patchstack, [91% of the new vulnerabilities in 2025](https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/) were in plugins. The ones that attackers go for most are typically exploited about five hours after they become public. Hardly any site owner updates that fast by hand. (I'm on Patchstack's board, and we're an investor in it.)
+Yet upkeep is still what people hold against WordPress, and agents do too. In the test I mentioned earlier, agents brought up security or updates on 132 of the 193 sites when they had to explain why they didn't use WordPress. Core is not where most of the risk is. According to Patchstack, [91% of the new vulnerabilities in 2025](https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/) were in plugins. The ones that attackers go for most are typically exploited about five hours after they become public. Hardly any site owner updates that fast by hand. (I'm on Patchstack's board, and we're an investor in it.)
 
 So I would turn on automatic updates for plugins and themes by default. Core already updates itself on new sites, but for plugins and themes you still have to switch it on yourself. That made sense when a bad update could take your site down and nobody would notice. But WordPress now goes back to the old version if an automatic plugin update causes a fatal error. And since September, WordPress.org [checks every plugin release for security problems](https://make.wordpress.org/plugins/2026/09/09/automated-security-review-for-plugin-releases/) before it sends it out, and blocks the risky ones.
 
