@@ -1,7 +1,7 @@
 ---
-title: The rules that made WordPress big <em>still work</em>
+title: WordPress can be ready <em>for the AI age</em>
 seo:
-  title: "WordPress' philosophy in the age of AI: does it still hold up?"
+  title: 'WordPress can be ready for the AI age, if it follows its own philosophy'
   description: Eight principles helped make WordPress big. Most are still right in the age of AI, so WordPress should follow them again. I went through all eight.
   pageType: article
 publishDate: 2026-12-28T00:00:00.000Z
@@ -193,6 +193,8 @@ XML-RPC should leave core too. It's the old way for other software to talk to yo
 
 Some sites do still need it. [Jetpack depends on it](https://jetpack.com/support/getting-started-with-jetpack/known-issues/), for example, and so do some older apps. But WordPress can plan for that. In one release, it starts to measure on each site whether XML-RPC is used successfully. That has to be about successful use, because attackers try it all the time. In the next release, XML-RPC leaves core. Sites that really used it get a plugin that keeps it working, and for all the others nothing changes.
 
+Hello Dolly should leave core too. It's the small plugin that comes with every WordPress install and shows a line from the song in your admin. But I'd keep it in the skill that we should ship with WordPress, the instructions that teach an agent how to work with it. There, it can be the example of a minimal plugin. That's true to our roots, but for the current age.
+
 So this is how I'd divide it:
 
 <ThreeWays caption="Where should a feature go?">
@@ -218,6 +220,7 @@ So this is how I'd divide it:
   - `/random/`
   - Posting by email
   - XML-RPC
+  - Hello Dolly
 
 </ThreeWays>
 
@@ -298,4 +301,8 @@ Most of the page still holds up, even though it was written long before AI. I wo
 2. Make the 80% rule about what sites are built on, and not about which features people use. Move the rest to plugins.
 3. Extend the bill of rights to WordPress.org, so that it covers how you get your updates too.
 
-The rest can stay, but WordPress has to start following it. A leaner and safer core, that makes more decisions for you, would give people and their agents a good reason to pick it.
+## Ready for the AI age
+
+The rest of the page can stay, as long as we start following it again. And a lot of that work has already started. The starting points for a better install are in the guide for agents. The AI team wants to make it easier to connect an agent in 7.3. And there is now an SMTP plugin that the community maintains, so that feature didn't have to go into core.
+
+Much of what's left is making choices: turn on automatic updates, take out what hardly anybody uses, and say who WordPress is for. If we do that together, as a WordPress community, WordPress might actually be ready for the AI age.
