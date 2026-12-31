@@ -47,8 +47,8 @@ function formatDuration(isoDuration: string | undefined): string | null {
         : `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function dotDate(date: Date): string {
-    return `${date.getFullYear()}·${String(date.getMonth()+1).padStart(2,'0')}·${String(date.getDate()).padStart(2,'0')}`;
+function longDate(date: Date): string {
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
 }
 
 function parseTimestampedTranscript(text: string, youtubeId: string | undefined): { secs: number; label: string; url: string | null; body: string }[] | null {
@@ -67,7 +67,7 @@ function parseTimestampedTranscript(text: string, youtubeId: string | undefined)
 }
 
 const duration = formatDuration(video.data.duration);
-const pubDate = dotDate(new Date(video.data.publishDate));
+const pubDate = longDate(new Date(video.data.publishDate));
 const seoTitle = video.data.seo?.title ?? video.data.title;
 const seoDescription = video.data.seo?.description ?? video.data.title;
 
@@ -153,7 +153,7 @@ const pageContext: SchemaPageContext = {
             <div class="sp-video-transcript-wrap">
                 <button class="sp-video-transcript-toggle" id="transcript-toggle" type="button" aria-expanded="false">
                     <span>Full transcript &rarr;</span>
-                    <span class="meta">{duration && `${duration} · `}{wordCount.toLocaleString()} WORDS</span>
+                    <span class="meta">{duration && `${duration} · `}{wordCount.toLocaleString()} words</span>
                     <span class="caret">&#9660;</span>
                 </button>
                 <div class="sp-video-transcript" id="transcript-body" style="display:none">

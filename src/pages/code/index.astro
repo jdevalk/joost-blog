@@ -1,4 +1,5 @@
 ---
+import { layerColour } from '../../utils/layers';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SchemaGraph from '../../components/SchemaGraph.astro';
 import { canonicalUrl } from '../../utils/schema/constants';
@@ -130,6 +131,15 @@ const pageContext: SchemaPageContext = {
     title: 'The Workshop — Code & Projects',
     description: 'Code projects, WordPress plugins, npm packages, and other software built and maintained by Joost de Valk.'
 };
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const sections = [
+    { href: '#sec-astro', name: 'Astro', count: plural(astroPackages.length, 'package') },
+    { href: '#sec-emdash', name: 'EmDash', count: plural(emdashPackages.length, 'package') },
+    { href: '#sec-wp', name: 'WordPress', count: plural(plugins.length, 'plugin') },
+    { href: '#sec-rondo', name: 'Rondo', count: 'GPL' },
+    { href: '#sec-other', name: 'Elsewhere', count: '' }
+];
 ---
 
 <BaseLayout title="Code" description="Code projects, WordPress plugins, and other software I've built and maintain.">
@@ -138,14 +148,7 @@ const pageContext: SchemaPageContext = {
     <div class="sp-root sp-blocks sp-code" data-pagefind-body>
         <section class="sp-hero">
             <div class="sp-section-inner">
-                <div class="sp-code-kicker">
-                    <span>SECTION III</span>
-                    <span class="rule"></span>
-                    <span>OPEN SOURCE · PLUGINS · PACKAGES</span>
-                    <span class="rule"></span>
-                    <span>MIT &amp; GPL</span>
-                </div>
-                <h1 class="sp-display">The <em>Workshop</em>.</h1>
+                <h1 class="sp-display">The <em>Workshop</em></h1>
                 <p class="sp-section-lede">
                     Building tools that make the web &amp; the world better — from WordPress and EmDash plugins to Astro integrations, Schema infrastructure and
                     club management software.
@@ -171,57 +174,22 @@ const pageContext: SchemaPageContext = {
             </div>
         </section>
 
-        <nav class="code-toc" aria-label="Contents">
-            <div class="sp-section-inner">
-                <div class="code-toc-kicker">Contents</div>
-                <ol class="code-toc-list">
-                    <li>
-                        <a href="#sec-astro" data-band="astro">
-                            <span class="sec">§ 01</span>
-                            <span class="name">Astro</span>
-                            <span class="dots" aria-hidden="true"></span>
-                            <span class="count">{astroPackages.length} package{astroPackages.length !== 1 ? 's' : ''}</span>
+        <nav class="code-toc" aria-label="On this page">
+            {
+                sections.map((section, i) => {
+                    const { background, text } = layerColour(i, sections.length);
+                    return (
+                        <a class="gl-band is-toc" href={section.href} style={`--b:${background};--f:${text}`}>
+                            <b>{section.name}</b>
+                            <span>{section.count}</span>
                         </a>
-                    </li>
-                    <li>
-                        <a href="#sec-emdash" data-band="emdash">
-                            <span class="sec">§ 02</span>
-                            <span class="name">EmDash</span>
-                            <span class="dots" aria-hidden="true"></span>
-                            <span class="count">{emdashPackages.length} package{emdashPackages.length !== 1 ? 's' : ''}</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#sec-wp" data-band="wp">
-                            <span class="sec">§ 03</span>
-                            <span class="name">WordPress</span>
-                            <span class="dots" aria-hidden="true"></span>
-                            <span class="count">{plugins.length} plugin{plugins.length !== 1 ? 's' : ''}</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#sec-rondo" data-band="rondo">
-                            <span class="sec">§ 04</span>
-                            <span class="name">Rondo</span>
-                            <span class="dots" aria-hidden="true"></span>
-                            <span class="count">GPL</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#sec-other" data-band="other">
-                            <span class="sec">§ 05</span>
-                            <span class="name">Elsewhere</span>
-                            <span class="dots" aria-hidden="true"></span>
-                            <span class="count">prose</span>
-                        </a>
-                    </li>
-                </ol>
-            </div>
+                    );
+                })
+            }
         </nav>
 
-        <section id="sec-astro" class="sp-code-section-head" data-band="astro">
+        <section id="sec-astro" class="sp-code-section-head">
             <div class="sp-section-inner">
-                <div class="kicker">§ 01 · Astro</div>
                 <h3>SEO &amp; Schema.org for Astro.</h3>
                 <p class="intro">
                     A shared schema.org JSON-LD graph engine and an Astro integration — agent-ready SEO infrastructure for the modern web, all open source.
@@ -232,7 +200,6 @@ const pageContext: SchemaPageContext = {
             {
                 astroPackages.map((pkg) => (
                     <article class="sp-pkg">
-                        <div class="n">{pkg.n}</div>
                         <div>
                             <div class="name">
                                 <span class="at">{pkg.scope}</span>
@@ -254,9 +221,8 @@ const pageContext: SchemaPageContext = {
             }
         </section>
 
-        <section id="sec-emdash" class="sp-code-section-head" data-band="emdash">
+        <section id="sec-emdash" class="sp-code-section-head">
             <div class="sp-section-inner">
-                <div class="kicker">§ 02 · EmDash</div>
                 <h3>EmDash plugins.</h3>
                 <p class="intro">Open-source plugins for the EmDash CMS — SEO, schema.org graph generation, and email delivery.</p>
             </div>
@@ -265,7 +231,6 @@ const pageContext: SchemaPageContext = {
             {
                 emdashPackages.map((pkg) => (
                     <article class="sp-pkg">
-                        <div class="n">{pkg.n}</div>
                         <div>
                             <div class="name">
                                 <span class="at">{pkg.scope}</span>
@@ -287,9 +252,8 @@ const pageContext: SchemaPageContext = {
             }
         </section>
 
-        <section id="sec-wp" class="sp-code-section-head" data-band="wp">
+        <section id="sec-wp" class="sp-code-section-head">
             <div class="sp-section-inner">
-                <div class="kicker">§ 03 · WordPress</div>
                 <h3>WordPress plugins.</h3>
                 <p class="intro">I was the original author of Yoast SEO and most of its add-ons, and never really stopped coding on WordPress plugins.</p>
             </div>
@@ -307,7 +271,6 @@ const pageContext: SchemaPageContext = {
                                 )}
                             </div>
                             <div>
-                                <div class="n">№ {plugin.n}</div>
                                 <h4>{plugin.name}</h4>
                                 <p>{plugin.desc}</p>
                                 <div class="plugin-links">
@@ -326,9 +289,8 @@ const pageContext: SchemaPageContext = {
             </div>
         </section>
 
-        <section id="sec-rondo" class="sp-code-section-head" data-band="rondo">
+        <section id="sec-rondo" class="sp-code-section-head">
             <div class="sp-section-inner">
-                <div class="kicker">§ 04 · Club management software · Open source · GPL · Self-hostable</div>
                 <h3>Rondo.</h3>
                 <p class="intro">
                     From member management and dues to invoicing, VOG, and membership passes —
@@ -341,9 +303,8 @@ const pageContext: SchemaPageContext = {
             </div>
         </section>
 
-        <section id="sec-other" class="sp-other" data-band="other">
+        <section id="sec-other" class="sp-other">
             <div class="sp-section-inner">
-                <div class="kicker">§ 05 · Elsewhere</div>
                 <h3>Other projects.</h3>
                 <p>
                     I actively contribute to <a href="https://github.com/emdash-cms/emdash" target="_blank" rel="noopener noreferrer">EmDash core</a>, including

@@ -1,0 +1,26 @@
+---
+// Lets readers overrule their clock. The choice is saved in localStorage and
+// restored before first paint by the inline script in BaseHead.astro.
+const skies = [
+    ['', 'My clock'],
+    ['morning', 'Morning'],
+    ['midday', 'Midday'],
+    ['evening', 'Evening'],
+    ['night', 'Night']
+];
+---
+
+<div class="gl-time" role="group" aria-label="Time of day">
+    <span>Sky:</span>
+    {
+        skies.map(([value, text]) => (
+            <button type="button" data-sky-pick={value} aria-pressed="false">
+                {text}
+            </button>
+        ))
+    }
+</div>
+
+<script>
+    import '../scripts/sky.ts';
+</script>

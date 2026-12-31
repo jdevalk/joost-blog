@@ -79,6 +79,10 @@ if (mark && markRow === -1) throw new Error(`LineGraph "${caption}" has no row c
     .line-0 {
         --line: var(--dusk);
     }
+    /* In the dark skies both accents are gold, so this line gets a red. */
+    :global(.dark) .line-0 {
+        --line: #e2596a;
+    }
     .line-1 {
         /* The bare accent is too faint for a thin line on the page colour. */
         --line: color-mix(in srgb, var(--terracotta) 66%, var(--ink));

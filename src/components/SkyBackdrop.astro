@@ -1,0 +1,61 @@
+---
+// The stars and the sun (or moon) behind a landscape.
+import { nightSky } from '../utils/night-sky';
+
+interface Props {
+    /** How far down the page the horizon lies, in pixels. */
+    horizon: number;
+}
+
+const { horizon } = Astro.props;
+
+// Wider than any screen and never scaled. The middle is the direction of Lucca, and the
+// horizon is the bottom edge; gloed.css puts both in the right place.
+const SKY = { width: 3600, height: 640 };
+const MIDDLE = 2100;
+const stars = nightSky({ ...SKY, centreX: MIDDLE, horizonY: SKY.height, perDegree: 11.5 }).map((star, i) => {
+    // Stars behind text stay faint, so they never look like punctuation.
+    const side = star.x - MIDDLE;
+    const down = star.y - SKY.height + horizon;
+    const faint = (down > 22 && down < 58) || (down > 100 && ((side < 0 && down < 260) || (side < -260 && down < 390)));
+    // Every star breathes at its own pace, 6 to 14 seconds long.
+    return { ...star, faint, style: `--t:${6 + ((i * 7) % 9)}s;--d:-${(i * 5) % 14}s` };
+});
+
+// One at a time, the brighter stars flash out in rays. They take turns: each has its own
+// 4.5 seconds in a round of 24, which the keyframes in gloed.css rely on. Stars close to
+// the ridge are left out, because the mountains would cut their rays in half.
+const TURNS = 24;
+const TURN = 4.5;
+const glints = stars
+    .filter((star) => !star.faint && star.r > 1.7 && star.y < SKY.height - 170)
+    .sort((a, b) => Math.abs(a.x - MIDDLE) - Math.abs(b.x - MIDDLE))
+    .slice(0, TURNS)
+    .map(({ x, y, r, tint }, i) => {
+        const long = 7 + r * 5;
+        const wide = long * 0.72;
+        return {
+            tint,
+            place: `translate(${x} ${y})`,
+            rays: `M0 ${-long}Q.7 -.7 ${wide} 0Q.7 .7 0 ${long}Q-.7 .7 ${-wide} 0Q-.7 -.7 0 ${-long}Z`,
+            style: `--t:${TURNS * TURN}s;--d:-${((i * 7) % TURNS) * TURN}s`
+        };
+    });
+---
+
+<svg class="gl-stars" width={SKY.width} height={SKY.height} viewBox={`0 0 ${SKY.width} ${SKY.height}`} aria-hidden="true">
+    {stars.map(({ x, y, r, tint, faint, style }) => <circle cx={x} cy={y} r={r} class:list={[tint, { faint }]} style={style} />)}
+    {
+        glints.map(({ tint, place, rays, style }) => (
+            <g transform={place}>
+                <path class:list={['ray', tint]} d={rays} style={style} />
+            </g>
+        ))
+    }
+</svg>
+<div class="gl-sun">
+    <i></i><i></i><i></i><i data-disc></i>
+    <u style="--cx:-52px;--cy:-66px;--d:34px"></u>
+    <u style="--cx:18px;--cy:-82px;--d:20px"></u>
+    <u style="--cx:26px;--cy:-44px;--d:46px"></u>
+</div>

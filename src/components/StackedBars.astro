@@ -68,6 +68,11 @@ if (!series.length || !Number.isFinite(max)) {
         --part: var(--dusk);
         --on-part: var(--parchment);
     }
+    /* In the dark skies both accents are gold, so this part gets a red. */
+    :global(.dark) .part-1 {
+        --part: #a83a4a;
+        --on-part: #ffe6cf;
+    }
     .keys {
         display: flex;
         flex-wrap: wrap;

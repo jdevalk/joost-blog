@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getReadingTime } from '../utils/post-utils';
+import { layerColour } from '../utils/layers';
+
+interface Props {
+    post: CollectionEntry<'blog'>;
+    /** Position in the list, newest first. New articles are hot, old ones have cooled. */
+    index: number;
+    total: number;
+    small?: boolean;
+    showYear?: boolean;
+    [attribute: `data-${string}`]: string | undefined;
+}
+
+const { post, index, total, small = false, showYear = false, ...data } = Astro.props;
+const minutes = getReadingTime(post.body ?? '');
+const { background, text } = layerColour(index, total);
+const date = post.data.publishDate;
+const shown = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(showYear && { year: 'numeric' }), timeZone: 'Europe/Amsterdam' });
+// A longer accent swings out further when it tilts on hover, so it gets more room.
+const title = post.data.title.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+const accent = title.match(/<em>(.*?)<\/em>/)?.[1] ?? '';
+const room = accent ? `--room:${(0.3 + accent.length * 0.03).toFixed(2)}em` : undefined;
+// The thicker the layer, the longer the read.
+const height = small ? Math.min(150, 58 + minutes * 5) : Math.min(260, 48 + minutes * 12);
+---
+
+<a class:list={['gl-band', { 'is-small': small }]} href={`/${post.id}/`} style={`--b:${background};--f:${text};min-height:${height}px`} {...data}>
+    <span><time datetime={date.toISOString()}>{shown}</time></span>
+    <h3 style={room} set:html={title} />
+    <span>{minutes} {minutes === 1 ? 'minute' : 'minutes'}</span>
+</a>

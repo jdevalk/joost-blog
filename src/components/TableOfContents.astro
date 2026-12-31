@@ -11,18 +11,7 @@ interface Props {
 
 const { headings } = Astro.props;
 
-interface TocItem {
-    depth: number;
-    slug: string;
-    text: string;
-    idx: number | null;
-}
-const tocItems: TocItem[] = [];
-let h2Idx = 0;
-for (const h of headings.filter((h) => h.depth === 2 || h.depth === 3)) {
-    if (h.depth === 2) h2Idx++;
-    tocItems.push({ ...h, idx: h.depth === 2 ? h2Idx : null });
-}
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 {
@@ -73,7 +62,6 @@ for (const h of headings.filter((h) => h.depth === 2 || h.depth === 3)) {
                     {tocItems.map((item) => (
                         <li class:list={[{ sub: item.depth === 3 }]}>
                             <a href={`#${item.slug}`} data-toc-link>
-                                {item.idx !== null && <span class="sp-post-toc-num">{String(item.idx).padStart(2, '0')}</span>}
                                 {item.text}
                             </a>
                         </li>

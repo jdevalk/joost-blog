@@ -12,8 +12,6 @@ const featuredVideo = sorted.find((v) => v.data.featured) ?? sorted[0];
 const listVideos = sorted.filter((v) => v.id !== featuredVideo.id);
 
 // Sequential numbering: featured = #1, rest = #2..N (oldest→newest)
-const listAsc = [...listVideos].sort((a, b) => new Date(a.data.publishDate).getTime() - new Date(b.data.publishDate).getTime());
-const videoNumberMap = new Map(listAsc.map((v, i) => [v.id, i + 2]));
 
 // Year groups, newest first
 import type { CollectionEntry } from 'astro:content';
@@ -41,8 +39,8 @@ function formatDuration(isoDuration: string | undefined): string | null {
     return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function dotDate(date: Date): string {
-    return `${date.getFullYear()}·${String(date.getMonth() + 1).padStart(2, '0')}·${String(date.getDate()).padStart(2, '0')}`;
+function longDate(date: Date): string {
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
 }
 
 function getExcerpt(body: string | undefined): string {
@@ -57,7 +55,7 @@ function getExcerpt(body: string | undefined): string {
 
 const featuredDuration = formatDuration(featuredVideo.data.duration);
 const featuredExcerpt = getExcerpt(featuredVideo.body);
-const featuredDate = dotDate(new Date(featuredVideo.data.publishDate));
+const featuredDate = longDate(new Date(featuredVideo.data.publishDate));
 
 async function resolveThumb(video: (typeof sorted)[0]): Promise<string | null> {
     if (video.data.thumbnailUrl) return video.data.thumbnailUrl;
@@ -87,11 +85,8 @@ const pageContext: SchemaPageContext = {
     <div class="sp-root sp-blocks sp-videos">
         <section class="sp-hero">
             <div class="sp-section-inner">
-                <div class="sp-code-kicker">
-                    <span>SECTION IV</span><span class="rule"></span><span>TALKS · INTERVIEWS · PODCASTS</span>
-                </div>
                 <h1 class="sp-display">
-                    <em>Videos</em>.
+                    <em>Videos</em>
                 </h1>
                 <p class="sp-section-lede">
                     A curated archive of conference talks, podcast interviews, and keynotes on WordPress, SEO, open source, and building products on the web.
@@ -124,16 +119,10 @@ const pageContext: SchemaPageContext = {
                     class="sp-videos-featured-poster"
                     style={featuredThumb ? `--pst-thumb: url('${featuredThumb}')` : ''}
                     data-has-thumb={featuredThumb ? 'true' : undefined}
-                >
-                    <div class="pst-kicker">§ FEATURED VIDEO</div>
-                    <div class="pst-foot">
-                        <span>{featuredDate}</span>
-                        {featuredDuration && <span>{featuredDuration}</span>}
-                    </div>
-                </a>
+                    aria-label={featuredVideo.data.title}></a>
                 <div>
                     <div class="meta">
-                        <span class="badge">FEATURED</span>
+                        <span class="badge">Featured</span>
                         <span>{featuredDate}</span>
                         {featuredDuration && <span>{featuredDuration}</span>}
                     </div>
@@ -191,15 +180,13 @@ const pageContext: SchemaPageContext = {
                                 </span>
                             </div>
                             {videos.map((video) => {
-                                const num = videoNumberMap.get(video.id) ?? 0;
                                 const dur = formatDuration(video.data.duration);
-                                const date = dotDate(new Date(video.data.publishDate));
+                                const date = longDate(new Date(video.data.publishDate));
                                 const excerpt = getExcerpt(video.body);
                                 const thumbIdx = listVideos.indexOf(video);
                                 const thumb = listThumbs[thumbIdx];
                                 return (
                                     <div class="sp-videos-row" data-video-year={String(year)} data-video-type={video.data.type ?? ''}>
-                                        <div class="sp-videos-num">{num}</div>
                                         <a
                                             href={`/videos/${video.id}/`}
                                             class="sp-videos-thumb"

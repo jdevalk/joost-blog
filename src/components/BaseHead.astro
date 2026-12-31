@@ -57,22 +57,45 @@ const ogImageAlt = Astro.props.title ?? siteConfig.title;
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Restore the reader's chosen palette before first paint (no flash) -->
+<!-- Pick the sky before first paint (no flash). src/scripts/sky.ts takes it from here. -->
 <script is:inline>
-    try {
-        var p = localStorage.getItem('palette');
-        if (p && /^[a-z]+$/.test(p)) document.documentElement.setAttribute('data-palette', p);
-    } catch (e) {}
+    (function () {
+        var root = document.documentElement;
+        var dark = matchMedia('(prefers-color-scheme: dark)');
+        var sky = {
+            hour: function () {
+                var h = new Date().getHours();
+                return h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'midday' : h >= 17 && h < 21 ? 'evening' : 'night';
+            },
+            // Readers whose device asks for dark never get a light page unless they pick one.
+            auto: function () {
+                var time = sky.hour();
+                return dark.matches && time !== 'night' ? 'evening' : time;
+            },
+            set: function (time) {
+                root.dataset.time = time;
+                root.classList.toggle('dark', time === 'evening' || time === 'night');
+                var colour = { morning: '#f6a595', midday: '#f7bb5b', evening: '#5c1831', night: '#1c0b27' }[time];
+                document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+                    meta.content = colour;
+                });
+            }
+        };
+        window.sky = sky;
+        var saved = null;
+        try {
+            saved = localStorage.getItem('sky');
+        } catch (e) {}
+        sky.set(/^(morning|midday|evening|night)$/.test(saved) ? saved : sky.auto());
+    })();
 </script>
 
 <!-- Font preloads -->
-<link rel="preload" href="/fonts/DomaineDisplay-Medium.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="/fonts/DomaineDisplay-MediumItalic.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/DomaineDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/DomaineDisplay-BoldItalic.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/DomaineText-Light.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="/fonts/DomaineText-LightItalic.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/DomaineText-Bold.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/Pitch-Regular.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="/fonts/Pitch-RegularItalic.woff2" as="font" type="font/woff2" crossorigin />
 
 <!-- NLWeb discovery -->
 <link rel="nlweb" href="https://joost.blog/ask" />
@@ -109,8 +132,7 @@ const ogImageAlt = Astro.props.title ?? siteConfig.title;
     ]}
     extraMeta={[
         { name: 'author', content: 'Joost de Valk' },
-        { name: 'theme-color', content: '#5e1224', media: '(prefers-color-scheme: light)' },
-        { name: 'theme-color', content: '#3a0b16', media: '(prefers-color-scheme: dark)' }
+        { name: 'theme-color', content: '#5c1831' }
     ]}
 />
 

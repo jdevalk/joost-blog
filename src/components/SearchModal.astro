@@ -54,8 +54,7 @@
     .search-modal-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(2px);
+        background: rgba(31, 6, 21, 0.7);
     }
 
     .search-modal-content {
@@ -65,25 +64,16 @@
         max-width: 640px;
         max-height: 70vh;
         background: var(--parchment);
-        border-radius: 12px;
+
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
         display: flex;
         flex-direction: column;
         overflow: hidden;
     }
 
-    :global(.dark) .search-modal-content {
-        background: #2c3447;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    }
-
     .search-modal-header {
         padding: 16px;
         border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-    }
-
-    :global(.dark) .search-modal-header {
-        border-bottom-color: rgba(232, 227, 214, 0.2);
     }
 
     .search-modal-input-wrapper {
@@ -101,13 +91,9 @@
         flex: 1;
         border: none;
         outline: none;
-        font-size: 1.125rem;
+        font-size: 1.375rem;
         background: transparent;
         color: var(--ink);
-    }
-
-    :global(.dark) .search-modal-input {
-        color: #e8e3d6;
     }
 
     .search-modal-input::placeholder {
@@ -117,18 +103,12 @@
     .search-modal-kbd {
         flex-shrink: 0;
         padding: 2px 8px;
-        font-size: 0.75rem;
+        font-size: 0.9375rem;
         font-family: inherit;
         border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
-        border-radius: 4px;
+
         color: var(--ink-soft);
         background: var(--parchment-2);
-    }
-
-    :global(.dark) .search-modal-kbd {
-        border-color: rgba(232, 227, 214, 0.2);
-        background: rgba(232, 227, 214, 0.08);
-        color: rgba(232, 227, 214, 0.6);
     }
 
     .search-modal-results {
@@ -147,10 +127,6 @@
         border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
     }
 
-    :global(.dark) .search-modal-results :global(.search-result) {
-        border-bottom-color: rgba(232, 227, 214, 0.2);
-    }
-
     .search-modal-results :global(.search-result:last-child) {
         border-bottom: none;
     }
@@ -162,23 +138,15 @@
 
     .search-modal-results :global(.search-result-title) {
         font-weight: 600;
-        font-size: 1rem;
+        font-size: 1.1875rem;
         color: var(--ink);
         margin-bottom: 4px;
     }
 
-    :global(.dark) .search-modal-results :global(.search-result-title) {
-        color: #e8e3d6;
-    }
-
     .search-modal-results :global(.search-result-excerpt) {
-        font-size: 0.875rem;
+        font-size: 1rem;
         color: var(--ink-soft);
         line-height: 1.5;
-    }
-
-    :global(.dark) .search-modal-results :global(.search-result-excerpt) {
-        color: rgba(232, 227, 214, 0.7);
     }
 
     .search-modal-results :global(mark) {
@@ -188,19 +156,10 @@
         padding: 0 1px;
     }
 
-    :global(.dark) .search-modal-results :global(mark) {
-        background: rgba(224, 138, 90, 0.3);
-        color: #e8e3d6;
-    }
-
     .search-modal-results :global(.search-sub-results) {
         margin-left: 16px;
         padding-left: 12px;
         border-left: 2px solid color-mix(in srgb, var(--ink) 20%, transparent);
-    }
-
-    :global(.dark) .search-modal-results :global(.search-sub-results) {
-        border-left-color: rgba(232, 227, 214, 0.2);
     }
 
     .search-modal-results :global(.search-sub-result) {
@@ -213,25 +172,17 @@
         color: var(--dusk);
     }
 
-    :global(.dark) .search-modal-results :global(.search-sub-result:hover .search-sub-result-title) {
-        color: #e08a5a;
-    }
-
     .search-modal-results :global(.search-sub-result-title) {
         display: block;
         font-weight: 500;
-        font-size: 0.875rem;
+        font-size: 1rem;
         color: var(--ink);
         transition: color 0.15s;
     }
 
-    :global(.dark) .search-modal-results :global(.search-sub-result-title) {
-        color: rgba(232, 227, 214, 0.7);
-    }
-
     .search-modal-results :global(.search-sub-result-excerpt) {
         display: block;
-        font-size: 0.8125rem;
+        font-size: 1rem;
         color: var(--ink-soft);
         line-height: 1.4;
     }

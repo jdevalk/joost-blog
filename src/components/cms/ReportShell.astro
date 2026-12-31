@@ -33,31 +33,38 @@ const pageContext: SchemaPageContext = {
     <SchemaGraph pageContext={pageContext} />
 
     <div class="sp-root sp-blocks sp-post" data-pagefind-body>
-        <section class="sp-post-hero">
-            <div class="sp-section-inner">
-                <nav class="sp-post-crumbs" aria-label="Breadcrumb">
-                    <a href="/">Home</a>
-                    {
-                        crumbs.map((crumb) => (
-                            <>
-                                <span class="sep">/</span>
-                                {crumb.href ? <a href={crumb.href}>{crumb.text}</a> : <span aria-current="page">{crumb.text}</span>}
-                            </>
-                        ))
-                    }
-                </nav>
-                <h1 class="sp-post-title">{titleBefore}<em>{EMPHASIS}</em>{titleAfter}</h1>
-                <div class="sp-post-meta-row">
-                    {
-                        meta.map((item) => (
-                            <span>
-                                {item.label} · <strong>{item.value}</strong>
-                            </span>
-                        ))
-                    }
-                </div>
-            </div>
-        </section>
+        <div data-report-hero>
+            {
+                Astro.slots.has('hero') ? (
+                    <slot name="hero" />
+                ) : (
+                    <section class="sp-hero cms-hero">
+                        <nav class="sp-post-crumbs" aria-label="Breadcrumb">
+                            <a href="/">Home</a>
+                            {crumbs.map((crumb) => (
+                                <>
+                                    <span class="sep">/</span>
+                                    {crumb.href ? <a href={crumb.href}>{crumb.text}</a> : <span aria-current="page">{crumb.text}</span>}
+                                </>
+                            ))}
+                        </nav>
+                        <h1 class="sp-display">
+                            {titleBefore}
+                            <em>{EMPHASIS}</em>
+                            {titleAfter}
+                        </h1>
+                        <div class="sp-post-meta-row">
+                            {meta.map((item) => (
+                                <span>
+                                    {item.label} · <strong>{item.value}</strong>
+                                </span>
+                            ))}
+                        </div>
+                    </section>
+                )
+            }
+        </div>
+        <slot name="lead" />
 
         <section class="sp-post-body sp-cms-body">
             <div class="sp-post-grid">
@@ -120,7 +127,7 @@ const pageContext: SchemaPageContext = {
                 if (!tocEl.contains(e.target as Node)) setOpen(false);
             });
 
-            const hero = document.querySelector<HTMLElement>('.sp-post-hero');
+            const hero = document.querySelector<HTMLElement>('[data-report-hero]');
             if (hero) {
                 const heroObserver = new IntersectionObserver(
                     (entries) => {
@@ -152,6 +159,8 @@ const pageContext: SchemaPageContext = {
     (function () {
         var CHART_SRC = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js';
 
+        var LABEL_FONT = "700 16px 'Domaine Display', Georgia, serif";
+
         function format(mode, value) {
             if (value === null || value === undefined) return 'n/a';
             return mode === 'pct' ? value + '%' : Number(value).toLocaleString('en-US');
@@ -179,10 +188,10 @@ const pageContext: SchemaPageContext = {
                     var x0 = Math.max(area.left, chart.scales.x.getPixelForValue(first) - step / 2);
                     var x1 = Math.min(area.right, chart.scales.x.getPixelForValue(last) + step / 2);
                     ctx.save();
-                    ctx.fillStyle = 'rgba(120, 113, 108, 0.16)';
+                    ctx.fillStyle = 'rgba(116, 40, 62, 0.09)';
                     ctx.fillRect(x0, area.top, x1 - x0, area.bottom - area.top);
-                    ctx.fillStyle = 'rgba(87, 83, 78, 0.95)';
-                    ctx.font = '11px sans-serif';
+                    ctx.fillStyle = '#6f3b4b';
+                    ctx.font = "14px 'Domaine Text', Georgia, serif";
                     ctx.textBaseline = 'top';
                     ctx.fillText(band.label + ' ' + band.from.slice(0, 4), x0 + 4, area.top + 4);
                     ctx.restore();
@@ -196,14 +205,59 @@ const pageContext: SchemaPageContext = {
             afterDraw: function (chart) {
                 var area = chart.chartArea;
                 var ctx = chart.ctx;
-                var styles = getComputedStyle(document.documentElement);
                 ctx.save();
                 ctx.globalAlpha = 0.75;
-                ctx.fillStyle = styles.getPropertyValue('--ink-soft').trim() || '#4e5666';
+                ctx.fillStyle = '#6f3b4b';
                 ctx.font = "500 14px 'Domaine Display', Georgia, serif";
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'bottom';
                 ctx.fillText('joost.blog', area.right, area.top - 6);
+                ctx.restore();
+            }
+        };
+
+        // The large platforms get a thick line.
+        function isBig(d) {
+            var values = d.pct || [];
+            return values[values.length - 1] > 8;
+        }
+
+        // Writes the name and latest value at the end of each line that has room for it.
+        var endLabelsPlugin = {
+            id: 'cmsEndLabels',
+            afterDatasetsDraw: function (chart, args, options) {
+                if (!options || !options.show || chart.width < 700) return;
+                var ctx = chart.ctx;
+                var ends = [];
+                chart.data.datasets.forEach(function (d, i) {
+                    if (!chart.isDatasetVisible(i) || d.borderDash.length) return;
+                    var last = d.data.length - 1;
+                    if (d.data[last] === null || d.data[last] === undefined) return;
+                    ends.push({ y: chart.getDatasetMeta(i).data[last].y, value: d.data[last], name: d.cmsGroup, color: d.borderColor });
+                });
+                ends.sort(function (a, b) {
+                    return b.value - a.value;
+                });
+                var used = [];
+                ctx.save();
+                ctx.textBaseline = 'middle';
+                ctx.font = LABEL_FONT;
+                // Largest first. Stop at the first name that does not fit, so no platform is named while a larger one is not.
+                ends.every(function (end) {
+                    var crowded = used.some(function (y) {
+                        return Math.abs(y - end.y) < 19;
+                    });
+                    if (crowded) return false;
+                    used.push(end.y);
+                    var x = chart.chartArea.right + 10;
+                    ctx.fillStyle = end.color;
+                    ctx.beginPath();
+                    ctx.arc(x, end.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#380e25';
+                    ctx.fillText(end.name.replace(' detected', '') + ' ' + format(chart.cmsMode, end.value), x + 12, end.y);
+                    return true;
+                });
                 ctx.restore();
             }
         };
@@ -249,7 +303,8 @@ const pageContext: SchemaPageContext = {
                 min: 0,
                 max: config.stacked && mode === 'pct' ? 100 : undefined,
                 stacked: !!config.stacked,
-                grid: { color: 'rgba(128, 128, 128, 0.2)' },
+                border: { display: false },
+                grid: { color: 'rgba(116, 40, 62, 0.12)' },
                 ticks: {
                     callback: function (value) {
                         return format(mode, value);
@@ -274,13 +329,32 @@ const pageContext: SchemaPageContext = {
                     hidden: !!d.hidden,
                     borderColor: d.color,
                     backgroundColor: d.color,
-                    borderWidth: config.type === 'line' ? 2 : 0,
+                    borderWidth: config.type !== 'line' ? 0 : d.dashed ? 2 : isBig(d) ? 5 : 2.5,
+                    borderJoinStyle: 'round',
+                    borderCapStyle: d.dashed ? 'butt' : 'round',
                     borderDash: d.dashed ? [6, 4] : [],
                     pointRadius: 0,
                     pointHoverRadius: 5,
                     spanGaps: false
                 };
             });
+
+            // Room for the longest name at the end of a line.
+            function labelRoom(chart) {
+                if (config.type !== 'line' || chart.width < 700) return 0;
+                var ctx = chart.ctx;
+                ctx.save();
+                ctx.font = LABEL_FONT;
+                var widest = 0;
+                config.datasets.forEach(function (d) {
+                    if (d.dashed || d.hidden) return;
+                    var values = d[mode] || [];
+                    var name = (d.group || d.label).replace(' detected', '');
+                    widest = Math.max(widest, ctx.measureText(name + ' ' + format(mode, values[values.length - 1])).width);
+                });
+                ctx.restore();
+                return Math.min(widest + 32, chart.width * 0.36);
+            }
 
             var categoryAxis = {
                 stacked: !!config.stacked,
@@ -299,12 +373,17 @@ const pageContext: SchemaPageContext = {
                     responsive: true,
                     maintainAspectRatio: false,
                     animation: false,
-                    layout: { padding: { top: 22 } },
+                    layout: {
+                        padding: function (context) {
+                            return { top: 26, right: labelRoom(context.chart) };
+                        }
+                    },
                     interaction: { mode: 'index', intersect: false, axis: config.horizontal ? 'y' : 'x' },
                     scales: scales(mode),
                     plugins: {
                         legend: { display: false },
                         cmsBands: { bands: config.bands || [] },
+                        cmsEndLabels: { show: config.type === 'line' },
                         tooltip: {
                             itemSort: function (a, b) {
                                 return config.stacked ? 0 : b.raw - a.raw;
@@ -317,8 +396,10 @@ const pageContext: SchemaPageContext = {
                         }
                     }
                 },
-                plugins: [bandsPlugin, watermarkPlugin]
+                plugins: [bandsPlugin, watermarkPlugin, endLabelsPlugin]
             });
+            chart.cmsMode = mode;
+            chart.update();
 
             var legend = figure.querySelector('.chart-legend');
             buildLegend(chart, legend);
@@ -326,6 +407,7 @@ const pageContext: SchemaPageContext = {
             figure.querySelectorAll('.cms-switch button').forEach(function (button) {
                 button.addEventListener('click', function () {
                     mode = button.getAttribute('data-mode');
+                    chart.cmsMode = mode;
                     figure.querySelectorAll('.cms-switch button').forEach(function (b) {
                         b.setAttribute('aria-pressed', b === button ? 'true' : 'false');
                     });
@@ -352,9 +434,11 @@ const pageContext: SchemaPageContext = {
         function init() {
             var figures = document.querySelectorAll('[data-cms-chart]');
             if (!figures.length) return;
-            loadChartJs().then(function () {
-                var ink = getComputedStyle(document.documentElement).getPropertyValue('--ink-soft').trim();
-                if (ink) Chart.defaults.color = ink;
+            // The names on the lines are measured, so the fonts have to be there first.
+            Promise.all([loadChartJs(), document.fonts.load(LABEL_FONT)]).then(function () {
+                Chart.defaults.font.family = "'Domaine Text', Georgia, serif";
+                Chart.defaults.font.size = 15;
+                Chart.defaults.color = '#6f3b4b'; // the charts sit on cream paper in every sky
                 figures.forEach(initFigure);
             });
         }
@@ -373,7 +457,7 @@ const pageContext: SchemaPageContext = {
     }
     .sp-cms-content .cms-figure figcaption {
         font-family: var(--font-text);
-        font-size: 15px;
+        font-size: 17px;
         font-weight: 600;
         color: var(--ink);
         margin-bottom: 12px;
@@ -385,9 +469,7 @@ const pageContext: SchemaPageContext = {
     }
     .sp-cms-content .cms-switch button {
         font-family: var(--font-mono);
-        font-size: 11px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        font-size: 15px;
         padding: 7px 12px;
         background: transparent;
         color: var(--ink-soft);
@@ -398,11 +480,19 @@ const pageContext: SchemaPageContext = {
         background: var(--ink);
         color: var(--parchment);
     }
-    /* A panel lighter than the page, so light chart colours stay visible. */
+    /* Charts sit on cream paper in every sky, so their colours keep their meaning. */
     .sp-cms-content .cms-panel {
-        background: color-mix(in srgb, var(--parchment) 35%, #fff);
-        border: 1px solid var(--parchment-3);
-        padding: 16px 16px 12px;
+        --parchment: #fff3e2;
+        --parchment-2: #ffe9cf;
+        --parchment-3: #eecba8;
+        --ink: #3a0c25;
+        --ink-soft: #74374b;
+        --dusk: #a81c37;
+        color: var(--ink);
+    }
+    .sp-cms-content .cms-panel {
+        background: var(--parchment);
+        padding: 24px 24px 18px;
     }
     .sp-cms-content .cms-canvas {
         position: relative;
@@ -421,7 +511,7 @@ const pageContext: SchemaPageContext = {
         align-items: center;
         gap: 6px;
         font-family: var(--font-text);
-        font-size: 13px;
+        font-size: 16px;
         color: var(--ink);
         background: transparent;
         border: 0;
@@ -436,7 +526,7 @@ const pageContext: SchemaPageContext = {
         flex-shrink: 0;
     }
     .sp-cms-content p.cms-note {
-        font-size: 13px;
+        font-size: 16px;
         color: var(--ink-soft);
         margin: 8px 0 0;
     }
@@ -445,7 +535,7 @@ const pageContext: SchemaPageContext = {
     }
     .sp-cms-content .cms-details summary {
         font-family: var(--font-text);
-        font-size: 14px;
+        font-size: 16px;
         color: var(--dusk);
         cursor: pointer;
         text-decoration: underline;
@@ -458,178 +548,281 @@ const pageContext: SchemaPageContext = {
     @media (min-width: 901px) {
         .sp-cms-body .sp-post-grid {
             grid-template-columns: 220px minmax(0, 1fr) !important;
-            gap: 48px;
+            gap: 64px;
+            max-width: var(--frame);
         }
     }
-    .sp-cms-content .cms-table.rounded-xl {
+    /* Tables sit straight on the page, in the colours of the sky. */
+    .sp-cms-content .cms-table {
+        --up: #1d6157;
+        --down: var(--dusk);
+        container-type: inline-size;
+        margin: 32px 0 40px;
         overflow-x: auto;
-        margin-bottom: 28px;
-        background: color-mix(in srgb, var(--parchment) 35%, #fff);
+        border: 0;
+    }
+    .dark .sp-cms-content .cms-table {
+        --up: #86cdb8;
+        --down: #f4a08c;
     }
     .sp-cms-content .cms-table table {
-        font-size: 14px;
-        line-height: 1.35;
+        font-size: 18px;
+        line-height: 1.3;
     }
     .sp-cms-content .cms-table caption {
+        padding: 0 0 14px;
         caption-side: top;
         text-align: left;
-        padding: 12px 14px 10px;
-        font-family: var(--font-text);
-        font-size: 13px;
-        font-weight: 600;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 26px;
+        line-height: 1.15;
         color: var(--ink);
-        border-bottom: 1px solid var(--parchment-3);
+    }
+    .sp-cms-content .cms-table thead {
+        background: none;
     }
     .sp-cms-content .cms-table thead th {
-        padding: 10px 12px;
+        padding: 10px 14px;
         vertical-align: bottom;
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 15px;
         line-height: 1.3;
-        letter-spacing: 0.06em;
-        border-bottom: 1px solid var(--ink);
-        background: var(--parchment-2);
+        color: var(--ink-soft);
+        border-bottom: 2px solid var(--ink);
     }
-    .sp-cms-content .cms-table td,
-    .sp-cms-content .cms-table th[scope='row'] {
-        padding: 8px 12px;
+    .sp-cms-content .cms-table :is(td, th[scope='row']) {
+        padding: 13px 14px;
         border-bottom: 1px solid var(--parchment-3);
-    }
-    .sp-cms-content .cms-table th[scope='row'] {
-        text-align: left;
-        font-size: 14px;
-        font-weight: 600;
-        letter-spacing: 0;
-        text-transform: none;
         color: var(--ink);
     }
-    .sp-cms-content .cms-table tbody tr:nth-child(even) > * {
-        background: color-mix(in srgb, var(--parchment-2) 55%, transparent);
+    .sp-cms-content .cms-table th[scope='row'],
+    .sp-cms-content .cms-table td:not(.num) {
+        text-align: left;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 21px;
+        line-height: 1.15;
+    }
+    .sp-cms-content .cms-table tr > :first-child {
+        padding-left: 0;
+    }
+    .sp-cms-content .cms-table tr > :last-child {
+        padding-right: 0;
     }
     .sp-cms-content .cms-table tbody tr:hover > * {
         background: var(--parchment-2);
     }
-    .sp-cms-content .cms-table tbody tr:last-child > * {
-        border-bottom: 0;
-    }
     .sp-cms-content .cms-table .num {
         text-align: right;
-        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        font-feature-settings: 'lnum', 'tnum';
     }
-    /* Teal and red from the Progress Planner chart palette, mixed with the ink colour so both stay readable. */
+    .sp-cms-content .cms-table thead .num {
+        white-space: normal;
+    }
     .sp-cms-content .cms-table td.pos {
-        color: color-mix(in srgb, #048c87 80%, var(--ink));
+        color: var(--up);
         font-weight: 600;
     }
     .sp-cms-content .cms-table td.neg {
-        color: color-mix(in srgb, #cf2441 85%, var(--ink));
+        color: var(--down);
         font-weight: 600;
     }
-    .sp-cms-content .cms-table td.num {
-        white-space: nowrap;
+    .sp-cms-content .cms-table td.arrow.pos::after {
+        content: ' \2191' / ', above its share of all sites';
     }
+    .sp-cms-content .cms-table td.arrow.neg::after {
+        content: ' \2193' / ', below its share of all sites';
+    }
+
+    /* Rankings are layers: hot at the top, cooling down, and as thick as their share. */
+    .sp-cms-content .cms-table.layered thead th {
+        border-bottom: 0;
+    }
+    .sp-cms-content .cms-table.layered tr > :first-child {
+        padding-left: 24px;
+    }
+    .sp-cms-content .cms-table.layered tr > :last-child {
+        padding-right: 24px;
+    }
+    .sp-cms-content .cms-table tr.layer {
+        height: calc(54px + var(--s) * 4px);
+        background: var(--b);
+    }
+    .sp-cms-content .cms-table tr.layer > * {
+        padding-block: 8px;
+        border-bottom: 0;
+        color: var(--f);
+    }
+    .sp-cms-content .cms-table tbody tr.layer:hover > * {
+        background: color-mix(in srgb, var(--f) 9%, transparent);
+    }
+    .sp-cms-content .cms-table tr.layer th {
+        font-size: calc(22px + var(--s) * 1.1px);
+        line-height: 1;
+        letter-spacing: -0.01em;
+    }
+    .sp-cms-content .cms-table.layered tr.layer > th {
+        position: relative;
+        padding-left: 62px;
+    }
+    .sp-cms-content .cms-table tr.layer small {
+        position: absolute;
+        left: 24px;
+        top: 50%;
+        translate: 0 -50%;
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 15px;
+        letter-spacing: 0;
+    }
+    .sp-cms-content .cms-table tr.layer td.share {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: calc(21px + var(--s) * 0.7px);
+    }
+
     /* Long tables: smaller type, a fixed height, and a header that stays in view. */
     .sp-cms-content .cms-table.compact {
         max-height: 440px;
         overflow-y: auto;
     }
-    .sp-cms-content .cms-table.compact table {
-        font-size: 12.5px;
-    }
     .sp-cms-content .cms-table.compact thead th {
         position: sticky;
         top: 0;
         z-index: 1;
-        padding: 8px 6px;
-        font-size: 9.5px;
-        letter-spacing: 0.02em;
+        padding: 8px 10px;
+        background: var(--parchment);
     }
-    .sp-cms-content .cms-table.compact td,
-    .sp-cms-content .cms-table.compact th[scope='row'] {
-        padding: 5px 6px;
-        font-size: 12.5px;
+    .sp-cms-content .cms-table.compact :is(td, th[scope='row']) {
+        padding: 7px 10px;
+        font-size: 16px;
         white-space: nowrap;
     }
-    @media (max-width: 600px) {
-        .sp-cms-content .cms-table .m-hide {
-            display: none;
-        }
-        .sp-cms-content .cms-table table,
-        .sp-cms-content .cms-table td,
-        .sp-cms-content .cms-table th[scope='row'] {
-            font-size: 12px !important;
-        }
-        .sp-cms-content .cms-table td,
-        .sp-cms-content .cms-table th[scope='row'],
-        .sp-cms-content .cms-table thead th {
-            padding-left: 5px !important;
-            padding-right: 5px !important;
-        }
-        .sp-cms-content .cms-table thead th {
-            font-size: 9px;
-            letter-spacing: 0;
-        }
-    }
-    @media (max-width: 900px) {
+    @container (max-width: 860px) {
         .sp-cms-content .cms-table table {
-            font-size: 13px;
+            font-size: 16px;
         }
         .sp-cms-content .cms-table thead th {
             padding: 8px 6px;
-            font-size: 10px;
-            letter-spacing: 0.02em;
         }
-        .sp-cms-content .cms-table td,
-        .sp-cms-content .cms-table th[scope='row'] {
-            padding: 7px 6px;
-            font-size: 13px;
+        .sp-cms-content .cms-table :is(td, th[scope='row']) {
+            padding: 11px 6px;
+        }
+        .sp-cms-content .cms-table th[scope='row'],
+        .sp-cms-content .cms-table td:not(.num) {
+            font-size: 18px;
+        }
+        .sp-cms-content .cms-table tr.layer {
+            height: calc(50px + var(--s) * 2.4px);
+        }
+        .sp-cms-content .cms-table tr.layer th {
+            font-size: calc(18px + var(--s) * 0.2px);
+        }
+        .sp-cms-content .cms-table tr.layer td.share {
+            font-size: calc(17px + var(--s) * 0.15px);
         }
     }
-    .sp-cms-content .cms-facts {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
-        margin: 0 0 28px;
+    @container (max-width: 680px) {
+        .sp-cms-content .cms-table :is(.m-hide, tr.layer small) {
+            display: none;
+        }
+        .sp-cms-content .cms-table.layered tr.layer > th {
+            padding-left: 24px;
+        }
     }
-    .sp-cms-content .cms-facts div {
-        background: color-mix(in srgb, var(--parchment) 35%, #fff);
-        border: 1px solid var(--parchment-3);
-        border-top: 2px solid var(--ink);
-        padding: 16px 16px 14px;
+    @container (max-width: 480px) {
+        .sp-cms-content .cms-table table {
+            font-size: 15px;
+        }
+        .sp-cms-content .cms-table thead th {
+            padding-inline: 4px;
+            font-size: 14px;
+        }
+        .sp-cms-content .cms-table :is(td, th[scope='row']) {
+            padding-inline: 4px;
+        }
+        .sp-cms-content .cms-table th[scope='row'],
+        .sp-cms-content .cms-table td:not(.num),
+        .sp-cms-content .cms-table tr.layer th {
+            font-size: 16px;
+        }
     }
-    .sp-cms-content .cms-facts dt {
-        font-family: var(--font-text);
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--ink);
-        margin-bottom: 10px;
+    /* On a phone the layers run to the edges of the screen. */
+    @media (max-width: 600px) {
+        .sp-cms-content .cms-table.layered {
+            margin-inline: calc(var(--gut) * -1);
+        }
+        .sp-cms-content .cms-table.layered tr > :first-child,
+        .sp-cms-content .cms-table.layered tr.layer > th {
+            padding-left: var(--gut);
+        }
+        .sp-cms-content .cms-table.layered tr > :last-child {
+            padding-right: var(--gut);
+        }
     }
-    .sp-cms-content .cms-facts dd {
+    .cms-lead {
+        padding: 88px var(--edge) 0;
+    }
+    .cms-lead h2,
+    .sp-cms-content h2 {
         margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(36px, 4vw, 64px);
+        line-height: 1.02;
+        letter-spacing: -0.015em;
     }
-    .sp-cms-content .cms-fact-value {
+    .sp-cms-content .not-prose {
+        margin-bottom: 24px;
+    }
+    .sp-cms-content .not-prose span {
+        margin: 12px 0 0;
+    }
+    .sp-cms-content section {
+        margin-bottom: 104px;
+    }
+    .cms-lead dl {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 40px 56px;
+        margin: 40px 0 0;
+    }
+    .cms-lead dt {
+        font-size: 19px;
+        font-weight: 600;
+    }
+    .cms-lead dd {
+        margin: 6px 0 0;
+    }
+    .cms-lead dd b {
         display: block;
         font-family: var(--font-display);
-        font-size: 32px;
-        line-height: 1.05;
-        font-variant-numeric: tabular-nums;
-        color: var(--ink);
+        font-weight: 700;
+        font-size: clamp(48px, 4.6vw, 84px);
+        line-height: 1;
+        letter-spacing: -0.02em;
+        font-feature-settings: 'lnum';
+        color: var(--dusk);
     }
-    .sp-cms-content .cms-fact-sub {
+    .cms-lead dd span {
         display: block;
-        margin-top: 8px;
-        font-family: var(--font-text);
-        font-size: 13px;
-        line-height: 1.4;
+        margin-top: 10px;
+        font-size: 18px;
         color: var(--ink-soft);
     }
-    @media (max-width: 1280px) {
-        .sp-cms-content .cms-facts {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+    .cms-hero .sp-post-crumbs {
+        margin-bottom: 20px;
     }
-    @media (max-width: 420px) {
-        .sp-cms-content .cms-facts {
-            grid-template-columns: 1fr;
-        }
+    .cms-hero .sp-post-meta-row {
+        margin-top: 24px;
+        color: inherit;
+    }
+    .cms-hero :is(.sp-post-crumbs, .sp-post-crumbs a, .sp-post-meta-row strong) {
+        color: inherit;
     }
     .sp-cms-content a {
         color: var(--dusk);
@@ -638,7 +831,7 @@ const pageContext: SchemaPageContext = {
     }
     .sp-cms-content ul.cms-list {
         font-family: var(--font-text);
-        font-size: 15px;
+        font-size: 17px;
         line-height: 1.6;
         color: var(--ink-soft);
         margin: 0 0 12px;
