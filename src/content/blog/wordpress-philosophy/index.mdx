@@ -20,7 +20,7 @@ toc: true
 import LineGraph from '../../../components/LineGraph.astro';
 import ThreeWays from '../../../components/ThreeWays.astro';
 
-WordPress already has a good plan for the age of AI. It's on a page that has been there for years: [its philosophy](https://wordpress.org/about/philosophy/), eight principles that explain how the software should be designed. I went through all eight, and most of them are still right. If WordPress follows them again, with a leaner core that makes more decisions for you, I think it can be the best choice for a publication, a shop or a membership site.
+WordPress already has a good plan for the age of AI. It's on a page that has been there for years: [its philosophy](https://wordpress.org/about/philosophy/), eight principles that explain how the software should be designed. I went through all eight, and most of them are still right. If WordPress follows them again, with a leaner core that every plugin, host and agent can build on, I think it can be the best choice for a publication, a shop or a membership site.
 
 In short, this is what they say:
 
@@ -157,19 +157,35 @@ It grew by 40% in the last seven months alone. Download size is not the same as 
 
 The rule behind that promise is that core only gets features that at least 80% of users will appreciate. Plugins do the rest. The page even gives a test: if most users want to turn a new feature off right away, WordPress got it wrong. The block editor became the default in December 2018. Eight years later, [Classic Editor](https://wordpress.org/plugins/classic-editor/), the plugin that turns it off, has more than 8 million active installs. That is not a majority of all WordPress sites, but I don't know of any other feature that so many people installed a plugin to get rid of.
 
-### A different 80%
+### Core as the foundation
 
-The 80% rule needs an update, and I think this is the most important change on the whole page. The rule counts features that people see and use. But an agent can now write many of those as a small plugin for just your site. If you want a URL that shows a random post, you can ask for one and have it in minutes.
+The 80% rule needs an update, and I think this is the most important change on the whole page. The rule now asks if 80% of users will use a feature. I'd ask if 80% of sites will build on it.
 
-What an agent should not have to write is the foundation. If every agent invents its own way to store data or check permissions, every site ends up with different code that nobody else maintains or checks. So I'd change the question from "will 80% of users use this?" to "will 80% of sites build on this?"
+Core should be the foundation: the parts that plugins, themes, hosts and agents all need, like a good way to store data, permissions and a safe login. The features that people see can then be plugins on top of that. An agent can now even write many of the small ones for just your site. If you want a URL that shows a random post, you can ask for one and have it in minutes.
+
+But an agent should not have to write the foundation. If every agent invents its own way to store data or check permissions, every site ends up with different code that nobody else maintains or checks.
+
+### Build the basics once
+
+Plugin makers need a strong foundation in core just as much as agents do. For a shop or a membership site, you still want a good plugin from people who maintain it. But the makers of those plugins now build a lot of the same basics, each for themselves.
+
+AI will make that worse. Almost every plugin and every host is going to add some kind of AI assistant. If core doesn't offer the basics, each of them has to work out how an agent logs in, what it's allowed to do, and how you can see what it did. At Your.Online we had to do that for our own AI connector too. Site owners then get a different assistant from every plugin, and many of those won't be very good.
+
+If core does this once, every plugin can use it. A shop plugin only has to tell WordPress what an agent can do with its orders and products, and it can already do that with the Abilities API in core. The login, the permissions and the log should come from core too. Then you connect your agent once, for your whole site, and the people who make the shop plugin can spend their time on a better shop.
+
+### AI already knows WordPress
+
+WordPress has a big advantage here: AI already knows many of its building blocks. People have written code and documentation about posts, users, roles and hooks for more than twenty years, and AI learned from that. If a plugin uses those building blocks, an agent already understands a large part of how it works. If a plugin invents its own, the agent has to figure that out first.
+
+That's one more reason to put the basics in core, where every plugin uses them in the same way. AI won't know the new ones yet, but a skill that ships with WordPress can teach it.
 
 ### What belongs in core
 
-By that rule, core should be very good at a short list of things:
+If core is the foundation for every site, it should be very good at a short list of things:
 
 - a good data model, including [custom fields](/wordpress-custom-fields-in-core/);
 - users and permissions, for people and for agents;
-- a safe way for agents to log in and do their work, so MCP too;
+- a safe way for agents to log in and do their work, with a log of what they did, so MCP too;
 - secure, stable APIs for all of the above;
 - the basics of multilingual content: which language a post is in, and which posts are translations of each other.
 
@@ -284,27 +300,27 @@ Does WordPress live up to its own bill of rights? For the software, yes. The plu
 
 So this is where all eight stand, now that we have AI:
 
-| Philosophy                                                  | Still right?                 | Does WordPress follow it?            |
-| ----------------------------------------------------------- | ---------------------------- | ------------------------------------ |
-| [Out of the box](#out-of-the-box)                           | Yes, and the bar is higher   | For people, yes. For agents, not yet |
-| [Design for the majority](#design-for-the-majority)         | Yes, but it's a new majority | Not consistently                     |
-| [Decisions, not options](#decisions-not-options)            | Yes                          | No                                   |
-| [Clean, lean, and mean](#clean-lean-and-mean)               | Yes, with a different 80%    | No                                   |
-| [Striving for simplicity](#striving-for-simplicity)         | Yes, and for the code too    | For updates, yes. Otherwise no       |
-| [Deadlines are not arbitrary](#deadlines-are-not-arbitrary) | Yes                          | Mostly                               |
-| [The vocal minority](#the-vocal-minority)                   | Only half                    | No                                   |
-| [Our bill of rights](#our-bill-of-rights)                   | More than ever               | In the license, not on .org          |
+| Philosophy                                                  | Still right?                     | Does WordPress follow it?            |
+| ----------------------------------------------------------- | -------------------------------- | ------------------------------------ |
+| [Out of the box](#out-of-the-box)                           | Yes, and the bar is higher       | For people, yes. For agents, not yet |
+| [Design for the majority](#design-for-the-majority)         | Yes, but it's a new majority     | Not consistently                     |
+| [Decisions, not options](#decisions-not-options)            | Yes                              | No                                   |
+| [Clean, lean, and mean](#clean-lean-and-mean)               | Yes, but for what sites build on | No                                   |
+| [Striving for simplicity](#striving-for-simplicity)         | Yes, and for the code too        | For updates, yes. Otherwise no       |
+| [Deadlines are not arbitrary](#deadlines-are-not-arbitrary) | Yes                              | Mostly                               |
+| [The vocal minority](#the-vocal-minority)                   | Only half                        | No                                   |
+| [Our bill of rights](#our-bill-of-rights)                   | More than ever                   | In the license, not on .org          |
 
 ## What I would change on the page
 
 Most of the page still holds up, even though it was written long before AI. I would change three things:
 
 1. Say who WordPress is for, and even more, _what_ it is for, like the guide for agents does. And say that agents are users too.
-2. Make the 80% rule about what sites are built on, and not about which features people use. Move the rest to plugins.
+2. Make the 80% rule about what sites are built on, and not about which features people use. Then plugins, hosts and agents don't all have to build the same basics, and the rest can move to plugins.
 3. Extend the bill of rights to WordPress.org, so that it covers how you get your updates too.
 
 ## Ready for the AI age
 
 The rest of the page can stay, as long as we start following it again. And a lot of that work has already started. The starting points for a better install are in the guide for agents. The AI team wants to make it easier to connect an agent in 7.3. And there is now an SMTP plugin that the community maintains, so that feature didn't have to go into core.
 
-Much of what's left is making choices: turn on automatic updates, take out what hardly anybody uses, and say who and what WordPress is for. If we do that together, as a WordPress community, WordPress might actually be ready for the AI age.
+Much of what's left is making choices: build the basics once, in core, so that every plugin and every agent can use them. Turn on automatic updates, take out what hardly anybody uses, and say who and what WordPress is for. If we do that together, as a WordPress community, WordPress might actually be ready for the AI age.
